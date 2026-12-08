@@ -1,7 +1,8 @@
 # StudyForge Master Architecture & Engineering Reference
 
 **Project:** StudyForge — Multi-Course Adaptive Academic Learning & Exam Preparation Environment
-**Location:** `/Users/landon/.gemini/antigravity/scratch/study-forge`
+**Location:** `/Users/landon/Projects/study-forge` *(symlinked from `~/.gemini/antigravity/scratch/study-forge`)*
+**GitHub Remote:** `https://github.com/llarson6011/Study-Tool.git` *(Private)*
 **Stack:** React 19 + TypeScript 5 + Vite 8 + `pdfjs-dist` (local PDF rendering) + `lucide-react` + PWA (`manifest.webmanifest`)
 **Live Dev Server:** `http://127.0.0.1:5173/` (`npm run dev -- --host 127.0.0.1 --port 5173`)
 
