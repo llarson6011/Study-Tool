@@ -1,0 +1,416 @@
+import type { SourceDocument } from '../types';
+
+export const ATTACHED_SOURCES: SourceDocument[] = [
+  {
+    id: 'syllabus-fall2026',
+    title: 'GEOG 104 Fall 2026 Official Course Syllabus',
+    shortTitle: 'Course Syllabus',
+    filename: 'G104syllabus-Fall2026.pdf',
+    url: '/sources/geog104-syllabus-fall2026.pdf',
+    kind: 'Syllabus',
+    totalPages: 5,
+    readPages: 5,
+    readStatus: 'partial-ocr',
+    summary:
+      'Official Fall 2026 syllabus: instructors & drop-in hours (Dr. Hilgendorf, Dr. Rozario, Dr. Jol), rental texts (Geosystems 10th ed. 2018; Goode’s World Atlas 23rd ed. 2017), Lab Exam 2 details (Week of Dec. 7, in-person Phillips 283 during enrolled 110-min lab period, non-cumulative, 10% of course grade, similar to weekly pre-labs/labs), GEOG 104 grading scale (≥85% = A), and full Week 1–15 schedule.',
+    unreadableReport:
+      'All 5 pages are image-only captures with blank text layers (from Hypothes.is/Canvas viewer); every page was read and verified visually and renders directly in the viewer.',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Syllabus · p. 1', section: 'Lab Times (P283), Instructors, Drop-in Hours & Rental Texts', textLayerEmpty: true, readNote: 'Image-only page; verified visually.' },
+      { pdfPage: 2, printedLabel: 'Syllabus · p. 2', section: 'Coursework, Lecture Quizzes, Lecture Exams & Lab Assignments', textLayerEmpty: true, readNote: 'Image-only page; verified visually.' },
+      { pdfPage: 3, printedLabel: 'Syllabus · p. 3', section: 'Lab Exam Format (Non-Cumulative, P283) & Grade Breakdown (Lab Exam 2 = 10%)', textLayerEmpty: true, readNote: 'Image-only page; verified visually.' },
+      { pdfPage: 4, printedLabel: 'Syllabus · p. 4', section: 'Official GEOG 104 Grading Scale (≥85% = A) & General Policies', textLayerEmpty: true, readNote: 'Image-only page; verified visually.' },
+      { pdfPage: 5, printedLabel: 'Syllabus · p. 5', section: 'Fall 2026 Schedule (Week 15 Dec. 8–10: Lab Exam 2 · Dec. 15: Lecture Exam 3)', textLayerEmpty: true, readNote: 'Image-only page; verified visually.' },
+    ],
+  },
+  {
+    id: 'graded-lab6',
+    title: 'Your Graded Pre-lab 6 & Lab 6: Climate & Biomes (73/101 · 72%)',
+    shortTitle: 'Graded Lab 6 (72%)',
+    filename: 'Lab 6.pdf',
+    url: '/sources/graded-lab6.pdf',
+    kind: 'Graded Lab',
+    totalPages: 10,
+    readPages: 10,
+    readStatus: 'partial-ocr',
+    summary:
+      'Your graded Pre-lab 6 (16/20) and Lab 6 (57/81; combined 73/101 = 72%). Strength: 26/26 (100%) on Köppen letter classifications across all 13 lab cities. Points lost: 13 blank lat./long. entries (-13), Köppen capitalization ("DFA", "Bwh"/"Bwk", "Bs", TA wrote "case", -4), climate names (-5), biome map readings (-5), and Q18 ("prevailing westerlies" vs. moist air masses, -1).',
+    unreadableReport:
+      'All 10 scanned pages are image-only with blank text layers; every page, handwritten answer, and red TA mark was read and verified visually. Minor corner curl clips "10. Sin" on PDF p. 8 and "17." on PDF p. 10 (all content legible).',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Graded Pre-lab 6 · p. 1', section: 'Scores: Pre-lab 16/20 · Total 72%', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 2, printedLabel: 'Graded Pre-lab 6 · p. 2', section: 'Q1–Q4 (-2: Q1 "DFA" case -1, Q4 BWh name -1)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 3, printedLabel: 'Graded Pre-lab 6 · p. 3', section: 'Q5–Q8 Biomes (-2: Q5 Rio -1, Q8 Eau Claire ecotone -1)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 4, printedLabel: 'Graded Pre-lab 6 · p. 4', section: 'Köppen Classification Flow Chart', textLayerEmpty: true, readNote: 'Scanned diagram; read visually.' },
+      { pdfPage: 5, printedLabel: 'Graded Pre-lab 6 · p. 5', section: 'Graph 1 (1A/1B/1C) & Graph 2 (Tropical A)', textLayerEmpty: true, readNote: 'Scanned landscape graphs; read visually.' },
+      { pdfPage: 6, printedLabel: 'Graded Lab 6 · p. 1', section: 'Lab 6 Score 57/81 · Q1–Q3 (-4: blank lat/long & Irkutsk Dwc name)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 7, printedLabel: 'Graded Lab 6 · p. 2', section: 'Q4–Q9 (-9: blank lat/long & BSk/BWh/Dfc names)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 8, printedLabel: 'Graded Lab 6 · p. 3', section: 'Q10–Q13 (-4: blank lat/long; 26/26 letters right!)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 9, printedLabel: 'Graded Lab 6 · p. 4', section: 'Q14–Q16 Biomes (-3: Kananga, New Orleans, Shanghai)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 10, printedLabel: 'Graded Lab 6 · p. 5', section: 'Q17–Q23 Controls & Case (-4: Q18 westerlies, Q21 Bwh/Bwk "case", Q22 Bs)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+    ],
+  },
+  {
+    id: 'graded-lab7',
+    title: 'Your Graded Pre-lab 7 & Lab 7: Soil Description (68/78 · 87%)',
+    shortTitle: 'Graded Lab 7 (87%)',
+    filename: 'Lab 7.pdf',
+    url: '/sources/graded-lab7.pdf',
+    kind: 'Graded Lab',
+    totalPages: 11,
+    readPages: 11,
+    readStatus: 'partial-ocr',
+    summary:
+      'Your graded Pre-lab 7 (23/24) and Lab 7 (45/54; combined 68/78 = 87%). Strengths: 5/5 Soil Textural Triangle, 8/8 Master Horizons, and 100% on Eau Claire frac sand/radon (Q26–33). Points lost: Consistence & land-use (Q14–18, Q23; -6 pts, TA wrote "see key" on Q17–18), hand-texturing/permeability (Q8 & Q11; -2), Munsell chroma (Q3; -1), and humus reactivity (Pre-lab Q4; -1).',
+    unreadableReport:
+      'All 11 scanned pages are image-only with blank text layers; every handwritten answer and red TA mark was read and verified visually.',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Graded Pre-lab 7 · p. 1', section: 'Scores: Pre-lab 23/24 · Total 87%', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 2, printedLabel: 'Graded Pre-lab 7 · p. 2', section: 'Q1–Q7 (-1: Q4 omitted "highly chemically reactive" for humus)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 3, printedLabel: 'Graded Pre-lab 7 · p. 3', section: 'Q8–Q9 Textural Triangle (5/5 correct)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 4, printedLabel: 'Graded Pre-lab 7 · p. 4', section: 'Reading: Soil Color, Texture & Clay', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 5, printedLabel: 'Graded Pre-lab 7 · p. 5', section: 'Reading: Silt, Sand & Soil Consistency', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 6, printedLabel: 'Graded Lab 7 · p. 1', section: 'Lab 7 Score 45/54 · Munsell Color Criteria', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 7, printedLabel: 'Graded Lab 7 · p. 2', section: 'Q1–Q9 (-2: Q3 chroma "4", Q8 Sample 1 "Sandy clay")', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 8, printedLabel: 'Graded Lab 7 · p. 3', section: 'Q10–Q13 (-1: Q11 permeability Sample 3 vs. Sample 2)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 9, printedLabel: 'Graded Lab 7 · p. 4', section: 'Q14–Q19 Consistence (-5: Q14, Q15a silt→clay, Q16–Q18 "see key")', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 10, printedLabel: 'Graded Lab 7 · p. 5', section: 'Q20–Q25 Land Use (-1: Q23 contradicted Q14 rupture resistance)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 11, printedLabel: 'Graded Lab 7 · p. 6', section: 'Q26–Q33 Frac Sand & Radon (100% correct)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+    ],
+  },
+  {
+    id: 'graded-lab8',
+    title: 'Your Graded Pre-lab 8 & Lab 8: Aerial Photos & Geomorphology (44/51 · 86%)',
+    shortTitle: 'Graded Lab 8 (86%)',
+    filename: 'Lab 8.pdf',
+    url: '/sources/graded-lab8.pdf',
+    kind: 'Graded Lab',
+    totalPages: 14,
+    readPages: 14,
+    readStatus: 'partial-ocr',
+    summary:
+      'Your graded Pre-lab 8 (pp. 2–6; 37/38 inferred) and Lab 8 (44/51 = 86.3%). Strengths: 5/5 Superposition/Cross-Cutting, 100% Eau Claire air photo properties, Mt. Capulin wind & Cape Cod longshore drift. Points lost: 6 of 7 Lab 8 deductions were relief/RF-scale/width (Q3, Q11, Q14, Q19 used 1:33,000 instead of topo map scale, Q32 blank drumlin relief, Q33 0.2 in crest width) + Pre-lab Q21 (Mt. St. Helens landslide first).',
+    unreadableReport:
+      'All 14 scanned pages are image-only with blank text layers; read visually. Note: Pre-lab 8 cover p. 1 was not photographed, and PDF p. 14 is a stray Pre-lab 7 p. 1 cover sheet accidentally included at the end of the scan. Also flagged 4 uncaught conceptual risks (Q1f shadows NE vs NW, Q25 Mammoth Cave farming, Q29 Black Mesa altitude zonation vs glaciers, Q37 Death Valley bare ground).',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Graded Pre-lab 8 · p. 2', section: 'Q1–Q2 Eau Claire CBD (correct)', textLayerEmpty: true, readNote: 'Scanned page; Pre-lab 8 p. 1 cover not scanned.' },
+      { pdfPage: 2, printedLabel: 'Graded Pre-lab 8 · p. 3', section: 'Q3–Q8 Cemetery, Park & Tallest Building (correct)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 3, printedLabel: 'Graded Pre-lab 8 · p. 4', section: 'Q9–Q11 Suspended Load & Superposition Fig. 1 (5/5 correct)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 4, printedLabel: 'Graded Pre-lab 8 · p. 5', section: 'Q12–Q17 Earthquakes & Volcanoes (correct)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 5, printedLabel: 'Graded Pre-lab 8 · p. 6', section: 'Q18–Q28 (-1: Q21 circled Lateral Blast instead of Landslide first)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 6, printedLabel: 'Graded Lab 8 · p. 1', section: 'Lab 8 Score 44/51 · Q1 Putnam Park (watch Q1f NW vs NE shadows!)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 7, printedLabel: 'Graded Lab 8 · p. 2', section: 'Q2 Maps vs. Air Photos & Stereovision (correct)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 8, printedLabel: 'Graded Lab 8 · p. 3', section: 'Q3–Q4 Mt. Capulin (-1: Q3 relief 950 ft misread summit elevation)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 9, printedLabel: 'Graded Lab 8 · p. 4', section: 'Q5–Q13 (-1: Q11 Cape Cod scale 1:25,120; Q10 work dropped zero)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 10, printedLabel: 'Graded Lab 8 · p. 5', section: 'Q14–Q19 (-2: Q14 Loop scale 1:49,900; Q19 Marble Canyon 1:33,000)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 11, printedLabel: 'Graded Lab 8 · p. 6', section: 'Q20–Q26 (TA on Q26: "Use an eraser"; watch Q25 Mammoth Cave farming)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 12, printedLabel: 'Graded Lab 8 · p. 7', section: 'Q27–Q32 (-2: Q32 Rochester drumlin relief blank; watch Q29 altitude zonation)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 13, printedLabel: 'Graded Lab 8 · p. 8', section: 'Q33–Q39 (-1: Q33 drumlin width 0.2 in crest only; watch Q37 bare ground)', textLayerEmpty: true, readNote: 'Scanned page; read visually.' },
+      { pdfPage: 14, printedLabel: 'Stray Pre-lab 7 · p. 1', section: 'Stray Pre-lab 7 cover sheet (23/24, 87%) at end of Lab 8 scan', textLayerEmpty: true, readNote: 'Stray page from Lab 7 packet; ignored for Lab 8 score.' },
+    ],
+  },
+  {
+    id: 'lab6-key',
+    title: 'Pre-lab 6 & Lab 6: Köppen Climate Classification & Biomes (KEY)',
+    shortTitle: 'Lab 6 Key',
+    filename: 'PreLab6_Lab6_Climate-Biomes_KEY.pdf',
+    url: '/sources/lab6-koppen-biomes-key.pdf',
+    kind: 'Lab Key',
+    totalPages: 10,
+    readPages: 10,
+    readStatus: 'partial-ocr',
+    summary:
+      'Complete answer key for Pre-lab 6 (20 pts, 4 cities + biome questions) and Lab 6 (81 pts, 13 global cities + biome & atmospheric control questions), plus the Köppen flowchart and Graphs 1 & 2.',
+    unreadableReport:
+      'PDF pp. 4–5 have no extractable text layer (scanned/vector graphics only): p. 4 is the Köppen Classification Flow Chart and p. 5 is rotated 90° landscape containing Graph 1 (A/B/C) and Graph 2. Both pages were verified visually and render directly in the viewer.',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Pre-lab 6 · p. 1', section: 'Introduction, Seasonality & B-Climate Hints' },
+      { pdfPage: 2, printedLabel: 'Pre-lab 6 · p. 2', section: 'Section 1: Madison, Eau Claire, Rio, Baghdad' },
+      { pdfPage: 3, printedLabel: 'Pre-lab 6 · p. 3', section: 'Section 2: Biomes (Goode’s Atlas & Geosystems)' },
+      {
+        pdfPage: 4,
+        printedLabel: 'Pre-lab 6 · p. 4',
+        section: 'Köppen Classification Flow Chart',
+        textLayerEmpty: true,
+        readNote: 'Image-only diagram (no text layer); read visually.',
+      },
+      {
+        pdfPage: 5,
+        printedLabel: 'Pre-lab 6 · p. 5',
+        section: 'Graph 1 (Humid/Dry) & Graph 2 (Tropical A)',
+        defaultRotation: 90,
+        textLayerEmpty: true,
+        readNote: 'Rotated landscape graphs (no text layer); read visually. Use Rotate in viewer if needed.',
+      },
+      { pdfPage: 6, printedLabel: 'Lab 6 · p. 1', section: 'Section 1: Irkutsk, Kananga, New Orleans' },
+      { pdfPage: 7, printedLabel: 'Lab 6 · p. 2', section: 'Scottsbluff, Punta Arenas, Shanghai, Portland, Cairo, Yellowknife' },
+      { pdfPage: 8, printedLabel: 'Lab 6 · p. 3', section: 'Singapore, Auckland, Moscow, Qaanaaq' },
+      { pdfPage: 9, printedLabel: 'Lab 6 · p. 4', section: 'Section 2: City Biomes & Climate-Biome Matching (Q14–Q16)' },
+      { pdfPage: 10, printedLabel: 'Lab 6 · p. 5', section: 'Pacific NW vs Mediterranean Controls, Deserts, Tundra (Q17–Q23)' },
+    ],
+  },
+  {
+    id: 'lab7-key',
+    title: 'Pre-lab 7 & Lab 7: Introduction to Soil Description (KEY)',
+    shortTitle: 'Lab 7 Key',
+    filename: 'PreLab7_Lab7_Soil-Description_KEY.pdf',
+    url: '/sources/lab7-soil-description-key.pdf',
+    kind: 'Lab Key',
+    totalPages: 11,
+    readPages: 11,
+    readStatus: 'read',
+    summary:
+      'Complete answer key for Pre-lab 7 (24 pts: soil phases, CLORPT, horizons O-A-E-B-C-R, humus, textural triangle) and Lab 7 (54 pts: Munsell color, hand-texturing, consistence tests, city planning recommendations, Eau Claire sand/radon/frac sand).',
+    unreadableReport:
+      'All 11 pages have readable text. Graphical answer circles on PDF pp. 2, 3, 7, 8, and 11 (e.g., circled sand/silt/clay and sample numbers) were verified visually from page images.',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Pre-lab 7 · p. 1', section: 'Soil Phases, 4 Processes, CLORPT & Morphology' },
+      { pdfPage: 2, printedLabel: 'Pre-lab 7 · p. 2', section: 'Master Horizons (O, A, E, B, C, R), Humus, Permeability & Porosity' },
+      { pdfPage: 3, printedLabel: 'Pre-lab 7 · p. 3', section: 'Field Capacity, Available Water & Figure 1 Textural Triangle' },
+      { pdfPage: 4, printedLabel: 'Pre-lab 7 · p. 4', section: 'Reading: Soil Color, Texture & Clay Properties' },
+      { pdfPage: 5, printedLabel: 'Pre-lab 7 · p. 5', section: 'Reading: Silt, Sand & Soil Consistency (3 Tests)' },
+      { pdfPage: 6, printedLabel: 'Lab 7 · p. 1', section: 'City Planning Mission & Munsell Color Criteria (Hue/Value/Chroma)' },
+      { pdfPage: 7, printedLabel: 'Lab 7 · p. 2', section: 'Munsell Lab Samples 1–3 & Hand-Texturing (Q1–Q9)' },
+      { pdfPage: 8, printedLabel: 'Lab 7 · p. 3', section: 'Texture Comparison & Consistence Tables 2a–2b (Q10–Q13)' },
+      { pdfPage: 9, printedLabel: 'Lab 7 · p. 4', section: 'Plasticity Table 2c, Consistence Results & Generalizations (Q14–Q19)' },
+      { pdfPage: 10, printedLabel: 'Lab 7 · p. 5', section: 'Section 4 Land-Use Recommendations & Section 5 Sand Parent Material' },
+      { pdfPage: 11, printedLabel: 'Lab 7 · p. 6', section: 'Radon, Frac Sand Mining & Samples 4–5 (Q26–Q33)' },
+    ],
+  },
+  {
+    id: 'lab8-key',
+    title: 'Pre-lab 8 & Lab 8: Aerial Photo Interpretation & Geomorphology (KEY)',
+    shortTitle: 'Lab 8 Key',
+    filename: 'PreLab8_Lab8_Aerial-Photos-Geomorphology_KEY.pdf',
+    url: '/sources/lab8-aerial-photos-geomorphology-key.pdf',
+    kind: 'Lab Key',
+    totalPages: 14,
+    readPages: 14,
+    readStatus: 'read',
+    summary:
+      'Complete answer key for Pre-lab 8 (38 pts: 7 useful properties of aerial photos, Eau Claire air photo practice, superposition & cross-cutting Fig. 1, earthquakes & volcanoes) and Lab 8 (51 pts: maps vs. air photos, 60% overlap & stereoscopes, Mt. Capulin, Meteor Crater, Cape Cod, Loop UT, Marble Canyon, Mammoth Cave, Black Mesa, Snake River basalt, drumlins, Death Valley vs. PA).',
+    unreadableReport:
+      'All 14 pages have readable text. Figure 1 stratigraphy (PDF p. 4), stereoscope diagrams (PDF pp. 8–9), and graphical answer circles (PDF pp. 2–4, 6–7, 10–14) were verified visually from page images.',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Pre-lab 8 · p. 1', section: 'Section 1: Aerial Photo Properties 1–4 (Size, Shape, Tone, Pattern)' },
+      { pdfPage: 2, printedLabel: 'Pre-lab 8 · p. 2', section: 'Properties 5–7 (Texture, Shadow, Context) & Eau Claire CBD (Q1–Q2)' },
+      { pdfPage: 3, printedLabel: 'Pre-lab 8 · p. 3', section: 'Eau Claire Air Photo: Cemetery, Park & Tallest Building (Q3–Q8)' },
+      { pdfPage: 4, printedLabel: 'Pre-lab 8 · p. 4', section: 'Suspended Load (Q9–Q10) & Section 2: Superposition / Cross-Cutting Fig. 1 (Q11)' },
+      { pdfPage: 5, printedLabel: 'Pre-lab 8 · p. 5', section: 'Section 3–4: Global Earthquakes (Pacific) & Volcanoes Intro (Q12–Q17)' },
+      { pdfPage: 6, printedLabel: 'Pre-lab 8 · p. 6', section: 'Mt. St. Helens (May 18, 1980), 3 Volcano Types & Kīlauea / Hawaiʻi (Q18–Q28)' },
+      { pdfPage: 7, printedLabel: 'Lab 8 · p. 1', section: '7 Properties vs. 7 Map Components & Putnam Park Time-of-Day Shadows (Q1)' },
+      { pdfPage: 8, printedLabel: 'Lab 8 · p. 2', section: 'Maps vs. Aerial Photos (Q2) & Stereoscopic Viewing (60% Overlap, Fig. 1)' },
+      { pdfPage: 9, printedLabel: 'Lab 8 · p. 3', section: 'Pocket Stereoscope (Fig. 2) & Mt. Capulin Topographic Relief (Q3–Q4)' },
+      { pdfPage: 10, printedLabel: 'Lab 8 · p. 4', section: 'Mt. Capulin Wind, Meteor Crater Scale Width & Cape Cod Longshore Drift (Q5–Q13)' },
+      { pdfPage: 11, printedLabel: 'Lab 8 · p. 5', section: 'The Loop UT Suspended Load & Marble Canyon Relief/Width (Q14–Q19)' },
+      { pdfPage: 12, printedLabel: 'Lab 8 · p. 6', section: 'Marble Canyon Shadows, Mammoth Cave Forests & Black Mesa Relief (Q20–Q26)' },
+      { pdfPage: 13, printedLabel: 'Lab 8 · p. 7', section: 'Altitude Zonation, Snake River Basalt Age & Rochester Drumlin Relief (Q27–Q32)' },
+      { pdfPage: 14, printedLabel: 'Lab 8 · p. 8', section: 'Drumlin Width, Death Valley vs. PA Erosion & Entrenched Meanders (Q33–Q38)' },
+    ],
+  },
+  {
+    id: 'lab9-key',
+    title: 'Pre-lab 9 & Lab 9: Introduction to Fluvial Geomorphology (KEY)',
+    shortTitle: 'Lab 9 Key',
+    filename: 'PreLab9_Lab9_Fluvial-Geomorphology_KEY.pdf',
+    url: '/sources/lab9-fluvial-geomorphology-key.pdf',
+    kind: 'Lab Key',
+    totalPages: 13,
+    readPages: 13,
+    readStatus: 'partial-ocr',
+    summary:
+      'Complete answer key for Pre-lab 9 (29 pts: UWEC Chippewa River field trip, USGS stream gages, Garrison Dam/Lake Sakakawea, Chippewa Flowage, Rivers as Legal Entities) and Lab 9 (43 pts: Q = wdV math, aerial stereo landform interpretation, Durand flood frequency curve).',
+    unreadableReport:
+      'PDF p. 13 (Lab 9 · p. 8, Graph 1 Annual Flood Frequency Curve) has no text layer and is rotated 90° landscape; verified visually. Circled answers on PDF pp. 4, 8, 9, and 10 were also verified visually.',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Pre-lab 9 · p. 1', section: 'UWEC Field Trip: Cutbank/Riprap & Point Bar' },
+      { pdfPage: 2, printedLabel: 'Pre-lab 9 · p. 2', section: 'Floodplain (McIntyre Library), Terrace, Oxbow Lake (Half Moon Lake)' },
+      { pdfPage: 3, printedLabel: 'Pre-lab 9 · p. 3', section: 'USGS Stream Gages (Chippewa Falls vs Durand) & Garrison Dam' },
+      { pdfPage: 4, printedLabel: 'Pre-lab 9 · p. 4', section: 'Lake Sakakawea Delta, Council Oak & Chippewa Flowage' },
+      { pdfPage: 5, printedLabel: 'Pre-lab 9 · p. 5', section: 'Chippewa Flowage Impacts & Rivers as Legal Entities (NZ / Bangladesh)' },
+      { pdfPage: 6, printedLabel: 'Lab 9 · p. 1', section: 'Section 1: Stream Discharge Diagram & Q = A·V (Q1)' },
+      { pdfPage: 7, printedLabel: 'Lab 9 · p. 2', section: 'Solving Q = w·d·v for Q, v, and d (Q2–Q4)' },
+      { pdfPage: 8, printedLabel: 'Lab 9 · p. 3', section: 'Section 2: Graded vs Ungraded Streams, Terraces & Suspended Load (Q5–Q8)' },
+      { pdfPage: 9, printedLabel: 'Lab 9 · p. 4', section: 'Braided Streams, Delta Flow Direction & Flood Frequency Intro (Q9–Q10)' },
+      { pdfPage: 10, printedLabel: 'Lab 9 · p. 5', section: 'Durand Flood Record, Snowmelt Timing, RI = (n+1)/m & Mean Annual Flood (2.33 yr)' },
+      { pdfPage: 11, printedLabel: 'Lab 9 · p. 6', section: 'Flood Curve Lookups, %P = (1/RI)×100, 2023 Flood & 20-Year Expectancy (Q16–Q19)' },
+      { pdfPage: 12, printedLabel: 'Lab 9 · p. 7', section: 'Table 1: 96-Year Annual Flood Discharge Data (1929–2024, Mean = 48,380 cfs)' },
+      {
+        pdfPage: 13,
+        printedLabel: 'Lab 9 · p. 8',
+        section: 'Graph 1: Annual Flood Frequency Curve (Chippewa River at Durand)',
+        defaultRotation: 90,
+        textLayerEmpty: true,
+        readNote: 'Image-only landscape graph (no text layer); verified visually. Rotate 90° in viewer.',
+      },
+    ],
+  },
+  {
+    id: 'practice-questions',
+    title: 'Lab Exam 2 Practice Questions (Practice Exam Sheet)',
+    shortTitle: 'Practice Exam Qs',
+    filename: 'LabExam2_PracticeSheet_I.pdf',
+    url: '/sources/lab-exam-2-practice-questions.pdf',
+    kind: 'Practice Exam',
+    totalPages: 2,
+    readPages: 2,
+    readStatus: 'read',
+    summary:
+      'Professor’s 12-item Lab Exam 2 Practice Questions sheet (practice exam — NOT a past exam with rubric/points). Lists exam-provided aids and exact task styles across Labs 6, 7, 8, and 9.',
+    unreadableReport:
+      'All 2 pages readable. Page 1 includes a Soil Textural Triangle graphic with a star marker at 20% sand / 40% silt / 40% clay (verified visually). Note: items #6–#9 reference Lab 8 and geology/hazards pre-labs which are NOT in the uploaded files.',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Practice Sheet · p. 1', section: 'Exam-Provided Aids & Q1–Q4 (Köppen, Soil Specimen, Star Triangle, Munsell)' },
+      { pdfPage: 2, printedLabel: 'Practice Sheet · p. 2', section: 'Q5–Q12 (Biomes, Lab 8 Superposition/Stereo, Q=wdV, Flood Frequency, Landforms)' },
+    ],
+  },
+  {
+    id: 'practice-table1',
+    title: 'Lab Exam 2 Practice Data — Table 1 (4 Köppen Cities)',
+    shortTitle: 'Practice Table 1',
+    filename: 'LabExam2_PracticeSheet_II.pdf',
+    url: '/sources/lab-exam-2-practice-table1.pdf',
+    kind: 'Practice Data',
+    totalPages: 1,
+    readPages: 1,
+    readStatus: 'read',
+    summary:
+      'Companion data table for Practice Question #1 with 12-month temperature (°C) and precipitation (cm) plus lat/long for International Falls MN, Presque Isle ME, Paducah KY, and Brownsville TX.',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Table 1 · p. 1', section: 'Climate Data: International Falls, Presque Isle, Paducah, Brownsville' },
+    ],
+  },
+  {
+    id: 'lab5-key',
+    title: 'Pre-lab 5 & Lab 5: Topographic Maps & Slope Steepness (KEY)',
+    shortTitle: 'Lab 5 Key (Slope)',
+    filename: 'PreLab5_Lab5_TopoMaps_Fall2026_KEY.pdf',
+    url: '/sources/lab5-topomaps-slope-key.pdf',
+    kind: 'Lab Key',
+    totalPages: 12,
+    readPages: 12,
+    readStatus: 'read',
+    summary:
+      'Complete Lab 5 key including Section 5 (pp. 10–12): calculating % slope = (rise/run)×100 and ° slope = invtan(rise/run) with same-unit rise/run conversions and contour-spacing slope comparisons.',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Pre-lab 5 · p. 1', section: 'Topo Quad Materials & RF Scale' },
+      { pdfPage: 2, printedLabel: 'Pre-lab 5 · p. 2', section: 'Scale Conversions & Topo Map Collar' },
+      { pdfPage: 5, printedLabel: 'Lab 5 · p. 1', section: 'Lab 5 Intro & Materials (Trig Calculator)' },
+      { pdfPage: 8, printedLabel: 'Lab 5 · p. 4', section: 'Section 2: Real-World Distance from Topo Quads' },
+      { pdfPage: 10, printedLabel: 'Lab 5 · p. 6', section: 'Section 5: Slope Steepness (% Slope & ° Slope Formulas + Q10)' },
+      { pdfPage: 11, printedLabel: 'Lab 5 · p. 7', section: 'Priory Road (10.0%, 5.7°) & Chippewa River Slope (Q11–Q12)' },
+      { pdfPage: 12, printedLabel: 'Lab 5 · p. 8', section: 'Hypothetical Topo Map Slopes & Contour Spacing (Q13–Q15)' },
+    ],
+  },
+  {
+    id: 'formula-packet',
+    title: 'GEOG 104 Lab Exam Formula & Unit Conversion Sheet',
+    shortTitle: 'Formula Sheet',
+    filename: 'G104LabExam1_InfoPacket-Fall.pdf',
+    url: '/sources/lab-exam-info-packet-formulas.pdf',
+    kind: 'Formula Sheet',
+    totalPages: 6,
+    readPages: 6,
+    readStatus: 'read',
+    summary:
+      'Official course formula & unit conversion reference packet: English/Metric unit tables, Discharge Q = Av = wdv (p. 1), and % slope & ° slope = invtan(rise/run) formulas (p. 2).',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Formula Sheet · p. 1', section: 'Unit Conversion Tables (A–D) & Discharge Q = Av = wdv' },
+      { pdfPage: 2, printedLabel: 'Formula Sheet · p. 2', section: 'Slope Formulas: % slope = (rise/run)×100 & ° slope = invtan(rise/run)' },
+    ],
+  },
+  {
+    id: 'lec-nov17',
+    title: 'Lecture Slides — Nov 17: Plate Tectonics, Folds, Faults & Superposition',
+    shortTitle: 'Nov 17 Lecture',
+    filename: 'Geog104 Nov17.pdf',
+    url: '/sources/lecture-nov17-plate-tectonics.pdf',
+    kind: 'Lecture Slides',
+    totalPages: 15,
+    readPages: 15,
+    readStatus: 'read',
+    summary:
+      'Multi-slide lecture deck (6 slides/page, printed slides 5–104): Superposition, Uniformitarianism, Continental Drift, Plate Boundaries, Folds (Anticline/Syncline), and Faults.',
+    pages: [
+      { pdfPage: 1, printedLabel: 'Slides 5–10', slideNumbers: [5, 6, 7, 8, 9, 10], section: 'Nov 17 Agenda & Dynamic Earth' },
+      { pdfPage: 2, printedLabel: 'Slides 11–15, 23', slideNumbers: [11, 12, 13, 14, 15, 23], section: 'Earth Interior & Lithosphere' },
+      { pdfPage: 3, printedLabel: 'Slides 24–28, 30', slideNumbers: [24, 25, 26, 27, 28, 30], section: 'Superposition, Uniformitarianism & Continental Drift' },
+      { pdfPage: 6, printedLabel: 'Slides 44–49', slideNumbers: [44, 45, 46, 47, 48, 49], section: 'Plate Boundaries (Divergent, Convergent, Transform)' },
+      { pdfPage: 10, printedLabel: 'Slides 68–72, 74', slideNumbers: [68, 69, 70, 71, 72, 74], section: 'Folds: Anticline & Syncline' },
+      { pdfPage: 11, printedLabel: 'Slides 75–79, 81', slideNumbers: [75, 76, 77, 78, 79, 81], section: 'Faults & Crustal Motion' },
+    ],
+  },
+  {
+    id: 'lec-nov19',
+    title: 'Lecture Slides — Nov 19: Earthquakes, Richter Scale & Tsunamis',
+    shortTitle: 'Nov 19 Lecture',
+    filename: 'Geog104 Nov19.pdf',
+    url: '/sources/lecture-nov19-earthquakes-tsunamis.pdf',
+    kind: 'Lecture Slides',
+    totalPages: 11,
+    readPages: 11,
+    readStatus: 'read',
+    summary:
+      'Multi-slide lecture deck (6 slides/page, printed slides 6–82): Earthquakes (P & S waves, Richter ~31× energy/step, seismograph, liquefaction), Tsunamis (Dec 26, 2004 M 9.15 SE Asia & Mar 11, 2011 M 9.0 Japan), and Course Schedule.',
+    pages: [
+      { pdfPage: 3, printedLabel: 'Slides 25–30', slideNumbers: [25, 26, 27, 28, 29, 30], section: 'Earthquakes & Japan 2011 M 9.0 Intro' },
+      { pdfPage: 5, printedLabel: 'Slides 37–42', slideNumbers: [37, 38, 39, 40, 41, 42], section: 'P & S Waves, Richter Scale (~31×/step) & Seismograph' },
+      { pdfPage: 6, printedLabel: 'Slides 43–44, 46–49', slideNumbers: [43, 44, 46, 47, 48, 49], section: 'Seismograph Records & Liquefaction' },
+      { pdfPage: 7, printedLabel: 'Slides 50–55', slideNumbers: [50, 51, 52, 53, 54, 55], section: 'Seismic Sea Waves (Tsunami) & SE Asia 2004 (M 9.15)' },
+      { pdfPage: 8, printedLabel: 'Slides 56–61', slideNumbers: [56, 57, 58, 59, 60, 61], section: 'Japan 2011 Tsunami (M 9.0, ~16,000 deaths)' },
+      { pdfPage: 10, printedLabel: 'Slides 70–75', slideNumbers: [70, 71, 72, 73, 74, 75], section: 'Course Schedule (Lab Exam 2: Dec. 8) & Readings' },
+    ],
+  },
+  {
+    id: 'lec-nov24',
+    title: 'Lecture Slides — Nov 24: Fluvial Systems, Knickpoints & Base Level',
+    shortTitle: 'Nov 24 Lecture',
+    filename: 'Geog104 Nov24.pdf',
+    url: '/sources/lecture-nov24-fluvial-knickpoints.pdf',
+    kind: 'Lecture Slides',
+    totalPages: 16,
+    readPages: 16,
+    readStatus: 'read',
+    summary:
+      'Multi-slide lecture deck (6 slides/page, printed slides 9–104): Fluvial systems, stream gradient/slope, longitudinal profile, (k)nickpoint definition (Slide 85), base level (Slide 91), stream erosion processes (Slide 103), and Lab Exam 2 schedule (Dec. 8).',
+    pages: [
+      { pdfPage: 4, printedLabel: 'Slides 30–35', slideNumbers: [30, 31, 32, 33, 34, 35], section: 'Drainage Basin Geomorphic Unit' },
+      { pdfPage: 6, printedLabel: 'Slides 42–47', slideNumbers: [42, 43, 44, 45, 46, 47], section: 'Stream Discharge Q = w·d·v' },
+      { pdfPage: 10, printedLabel: 'Slides 67–72', slideNumbers: [67, 68, 69, 70, 71, 72], section: 'Course Schedule (Lab Exam 2: Dec. 8 · Lecture Exam 3: Dec. 15)' },
+      { pdfPage: 11, printedLabel: 'Slides 73–76, 78–79', slideNumbers: [73, 74, 75, 76, 78, 79], section: 'Fluvial Systems & Landforms Outline' },
+      { pdfPage: 12, printedLabel: 'Slides 80–85', slideNumbers: [80, 81, 82, 83, 84, 85], section: 'Stream Gradient, Longitudinal Profile & (K)nickpoint (Slide 85)' },
+      { pdfPage: 13, printedLabel: 'Slides 86–91', slideNumbers: [86, 87, 88, 89, 90, 91], section: 'Base Level (Slide 91)' },
+      { pdfPage: 15, printedLabel: 'Slides 98–103', slideNumbers: [98, 99, 100, 101, 102, 103], section: 'Work of Streams: 4 Erosion Processes (Slide 103)' },
+    ],
+  },
+];
+
+export const MISSING_MATERIALS = [
+  {
+    name: 'Graded Lab 9 (Not Yet Returned)',
+    detail:
+      'You have not received your graded Lab 9 back yet, so personal graded-lab tracking currently draws from Graded Labs 6, 7, and 8. The full Pre-lab 9 & Lab 9 Answer Key IS loaded, so Lab 9 concepts (Q = wdv, fluvial landforms, flood frequency) remain fully covered in Learn It, Practice Exam, and drills.',
+  },
+  {
+    name: 'Real Past Lab Exam 2 Papers & Professor Rubric',
+    detail:
+      'Every topic on your Lab Exam 2 Practice Questions sheet is backed by your Official Syllabus, Lab 5–9 Keys, Graded Labs 6–8, and Nov 17–24 lecture slides, but no graded past Lab Exam 2 paper or per-question rubric was uploaded—so predictions remain labeled Limited Evidence and practice exam scores remain labeled as estimates (mapped to the official GEOG 104 ≥85% = A syllabus scale).',
+  },
+  {
+    name: 'Textbook PDFs (Geosystems 10th ed. & Goode’s World Atlas 23rd ed.)',
+    detail:
+      'Unable to upload copyrighted rental texts listed on Syllabus p. 1. Study Forge stays grounded in your uploaded course materials and graded labs; bring your physical/rental copies of Geosystems and Goode’s World Atlas plus a scientific trig calculator to Phillips 283 as noted on Syllabus p. 3.',
+  },
+];
+
+export const INITIAL_READING_SUMMARY =
+  'Read all 15 course PDFs (151 pages total): Official Fall 2026 Syllabus (5 pp.), your Graded Labs 6, 7, and 8 (35 scanned pages read visually — 72%, 87%, 86%; Lab 9 not yet returned), Lab 5–9 Answer Keys, Lab Exam 2 Practice Questions & Table 1, Formula Sheet, and Prof. Jol’s multi-slide Nov 17, Nov 19, and Nov 24 lecture decks. Your Missed Bucket and Learn It traps are now personalized to the exact questions you missed on Labs 6–8.';
+
+export function getSourceById(sourceId: string, extraSources: SourceDocument[] = []): SourceDocument | undefined {
+  return [...ATTACHED_SOURCES, ...extraSources].find((s) => s.id === sourceId);
+}
+
+export function getPageMeta(source: SourceDocument | undefined, pdfPage: number) {
+  if (!source) return undefined;
+  return source.pages.find((p) => p.pdfPage === pdfPage);
+}
