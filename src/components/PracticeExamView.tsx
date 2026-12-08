@@ -3,30 +3,44 @@ import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Camera,
   CheckCircle2,
   Clock,
   FileText,
+  Lightbulb,
   Lock,
   Play,
+  Sparkles,
   Target,
   Trash2,
   XCircle,
 } from 'lucide-react';
-import type { PracticeExamAttempt, StudentQuestionResponse, StudyForgeState } from '../types';
-import { getExamQuestions, MONTHS_HEADER } from '../data/examEngine';
+import type {
+  GradedQuestionResult,
+  MistakeType,
+  PracticeExamAttempt,
+  StudentQuestionResponse,
+  StudyForgeState,
+} from '../types';
+import { getExamQuestions, gradeSingleExamQuestion, MONTHS_HEADER } from '../data/examEngine';
 import { EXAM_PREDICTIONS, PREDICTION_EVIDENCE_BANNER } from '../data/predictions';
 import { getTopicById } from '../data/topics';
+import { TOPIC_GUIDED_SCAFFOLDS } from '../data/guidedGuides';
 import { TexturalTriangleSvg } from './TexturalTriangleSvg';
 import { StratigraphySvg } from './StratigraphySvg';
-import { ExplainWhyBox } from './ExplainWhyBox';
+import { LayeredExplanationPanel } from './LayeredExplanationPanel';
 
 interface PracticeExamViewProps {
   state: StudyForgeState;
-  onStartExam: (variantId: 'A' | 'B' | 'P') => void;
+  onStartExam: (variantId: 'A' | 'B' | 'P', mode?: 'study' | 'timed') => void;
   onUpdateResponse: (questionId: string, updater: (cur: StudentQuestionResponse) => StudentQuestionResponse) => void;
   onSetQuestionIndex: (idx: number) => void;
   onSubmitExam: () => void;
+  onRecordConceptResult: (
+    topicId: string,
+    outcome: { correct: boolean; assisted: boolean; mistakeTypes?: MistakeType[] },
+  ) => void;
   onCloseToLauncher: () => void;
   onDeleteAttempt: (attemptId: string) => void;
   onViewPastExam: (attempt: PracticeExamAttempt) => void;
@@ -63,6 +77,7 @@ export const PracticeExamView: React.FC<PracticeExamViewProps> = ({
   onUpdateResponse,
   onSetQuestionIndex,
   onSubmitExam,
+  onRecordConceptResult,
   onCloseToLauncher,
   onDeleteAttempt,
   onViewPastExam,
@@ -71,6 +86,10 @@ export const PracticeExamView: React.FC<PracticeExamViewProps> = ({
   onOpenEvidenceCitation,
 }) => {
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [launchMode, setLaunchMode] = useState<'study' | 'timed'>('study');
+  const [studyChecks, setStudyChecks] = useState<Record<string, GradedQuestionResult>>({});
+  const [studyHintLevel, setStudyHintLevel] = useState<Record<string, number>>({});
+  const [studyMissCounts, setStudyMissCounts] = useState<Record<string, number>>({});
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const activeExam = state.activeExam;
@@ -108,45 +127,90 @@ export const PracticeExamView: React.FC<PracticeExamViewProps> = ({
       e.target.value = '';
     };
 
-    const lowTime = activeExam.remainingSeconds <= 300;
+    const isStudyMode = activeExam.mode === 'study';
+    const currentStudyResult = studyChecks[q.id];
+    const currentHintLevel = studyHintLevel[q.id] ?? 0;
+    const currentMissCount = studyMissCounts[q.id] ?? 0;
+    const qScaffold = TOPIC_GUIDED_SCAFFOLDS[q.topicId];
+    const lowTime = !isStudyMode && activeExam.remainingSeconds <= 300;
+
+    const handleCheckStudyQuestion = () => {
+      const graded = gradeSingleExamQuestion(activeExam, q.id);
+      if (!graded) return;
+      const isPerfect = graded.pointsEarned >= graded.pointsPossible;
+      const assisted = currentHintLevel > 0 || Boolean(currentStudyResult);
+      setStudyChecks((prev) => ({ ...prev, [q.id]: graded }));
+      if (!isPerfect) {
+        setStudyMissCounts((prev) => ({ ...prev, [q.id]: (prev[q.id] ?? 0) + 1 }));
+      }
+      onRecordConceptResult(q.topicId, {
+        correct: isPerfect,
+        assisted,
+        mistakeTypes: graded.mistakeTypes.filter((m) => m !== 'unanswered'),
+      });
+    };
+
+    const handleRetryStudyQuestion = () => {
+      setStudyChecks((prev) => {
+        const next = { ...prev };
+        delete next[q.id];
+        return next;
+      });
+    };
 
     return (
       <div>
-        {/* Sticky exam top bar: timer, progress, submit */}
+        {/* Sticky exam top bar */}
         <div className="exam-sticky-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span className={`label-tag ${isStudyMode ? 'ok' : 'accent'}`}>
+              {isStudyMode ? 'Study Mode · Instant 5-Layer Help' : 'Timed Exam Mode'}
+            </span>
             <span className="label-tag accent">
-              {activeExam.variantId === 'P' ? 'Lab Exam 2 Practice Sheet · 12 Qs' : `Practice Exam · Form ${activeExam.variantId}`}
+              {activeExam.variantId === 'P' ? 'Practice Sheet · 12 Qs' : `Form ${activeExam.variantId}`}
             </span>
             <span className="subtle" style={{ fontSize: 13 }}>
               Question {q.number} of {questions.length} · {answeredCount}/{questions.length} started
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div
-              className="mono"
-              data-testid="exam-timer"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '6px 10px',
-                borderRadius: 'var(--radius-sm)',
-                background: lowTime ? 'var(--err-soft)' : 'var(--surface-2)',
-                border: `1px solid ${lowTime ? 'var(--err-border)' : 'var(--border-strong)'}`,
-                color: lowTime ? 'var(--err)' : 'var(--text)',
-                fontSize: 14,
-                fontWeight: 600,
-              }}
-            >
-              <Clock size={14} />
-              {formatTimer(activeExam.remainingSeconds)}
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            {!isStudyMode && (
+              <div
+                className="mono"
+                data-testid="exam-timer"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '6px 10px',
+                  borderRadius: 'var(--radius-sm)',
+                  background: lowTime ? 'var(--err-soft)' : 'var(--surface-2)',
+                  border: `1px solid ${lowTime ? 'var(--err-border)' : 'var(--border-strong)'}`,
+                  color: lowTime ? 'var(--err)' : 'var(--text)',
+                  fontSize: 14,
+                  fontWeight: 600,
+                }}
+              >
+                <Clock size={14} />
+                {formatTimer(activeExam.remainingSeconds)}
+              </div>
+            )}
+
+            {isStudyMode && (
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={onCloseToLauncher}
+                title="Return to Practice Exam screen"
+              >
+                Exit
+              </button>
+            )}
 
             {!confirmSubmit ? (
               <button type="button" className="btn-primary" onClick={() => setConfirmSubmit(true)}>
-                Submit exam
+                {isStudyMode ? 'Finish & summary' : 'Submit exam'}
               </button>
             ) : (
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -392,6 +456,82 @@ export const PracticeExamView: React.FC<PracticeExamViewProps> = ({
                 )}
               </div>
 
+              {/* Study Mode Instant Check + Progressive Hints + 5-Layer Explanation */}
+              {isStudyMode && (
+                <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
+                    <button type="button" className="btn-primary" onClick={handleCheckStudyQuestion}>
+                      <CheckCircle2 size={15} />
+                      {currentStudyResult ? 'Re-check question' : 'Check question'}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() =>
+                        setStudyHintLevel((prev) => ({
+                          ...prev,
+                          [q.id]: Math.min(2, (prev[q.id] ?? 0) + 1),
+                        }))
+                      }
+                      disabled={currentHintLevel >= 2}
+                    >
+                      <Lightbulb size={14} />
+                      {currentHintLevel === 0
+                        ? 'Get a hint (1/2)'
+                        : currentHintLevel === 1
+                          ? 'Stronger hint (2/2)'
+                          : 'All hints shown'}
+                    </button>
+
+                    {currentStudyResult && (
+                      <span
+                        className={`label-tag mono ${
+                          currentStudyResult.pointsEarned >= currentStudyResult.pointsPossible
+                            ? 'ok'
+                            : currentStudyResult.pointsEarned > 0
+                              ? 'warn'
+                              : 'err'
+                        }`}
+                      >
+                        {currentStudyResult.pointsEarned} / {currentStudyResult.pointsPossible} pts
+                        {currentStudyResult.pointsEarned >= currentStudyResult.pointsPossible && currentHintLevel > 0
+                          ? ' · Assisted'
+                          : ''}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Progressive Hints (Level 1: What to spot; Level 2: Exact setup/first step) */}
+                  {currentHintLevel >= 1 && qScaffold && (
+                    <div className="visual-note" style={{ marginTop: 12 }}>
+                      <strong>Hint 1 (Where to look):</strong> {qScaffold.howToSpotNumbers}
+                    </div>
+                  )}
+                  {currentHintLevel >= 2 && qScaffold && (
+                    <div className="visual-note" style={{ marginTop: 8, borderColor: 'var(--accent-border)' }}>
+                      <strong>Hint 2 (Step-by-step setup):</strong> {qScaffold.prerequisiteBackToBasics.microSteps.join(' ')}
+                    </div>
+                  )}
+
+                  {/* In-Place 5-Layer Explanation Panel (stays right on this question!) */}
+                  {currentStudyResult && (
+                    <LayeredExplanationPanel
+                      key={`study-${q.id}-${currentMissCount}`}
+                      question={q}
+                      gradedResult={currentStudyResult}
+                      missCount={currentMissCount}
+                      allowRetryOriginal
+                      onRetryOriginal={handleRetryStudyQuestion}
+                      onOpenTopic={onOpenTopic}
+                      onOpenCitation={onOpenEvidenceCitation}
+                      onRecordVariationResult={onRecordConceptResult}
+                      defaultOpen
+                    />
+                  )}
+                </div>
+              )}
+
               {/* Prev / Next Navigation */}
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 24, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
                 <button
@@ -445,7 +585,15 @@ export const PracticeExamView: React.FC<PracticeExamViewProps> = ({
               </div>
 
               <div className="subtle" style={{ fontSize: 12.5, lineHeight: 1.5, borderTop: '1px solid var(--border)', paddingTop: 12 }}>
-                Hints, partial-credit scores, and worked solutions stay locked until you click <strong>Submit exam</strong>.
+                {isStudyMode ? (
+                  <>
+                    <strong>Study Mode:</strong> Use <strong>Get a hint</strong> or <strong>Check question</strong> anytime for 5-layer visuals &amp; variations without leaving the question.
+                  </>
+                ) : (
+                  <>
+                    <strong>Timed Mode:</strong> Hints, partial-credit scores, and worked solutions stay locked until you click <strong>Submit exam</strong>.
+                  </>
+                )}
               </div>
             </aside>
           </div>
@@ -715,11 +863,15 @@ export const PracticeExamView: React.FC<PracticeExamViewProps> = ({
                     ))}
                   </div>
                   <div style={{ marginTop: 12 }}>
-                    <ExplainWhyBox
+                    <LayeredExplanationPanel
                       key={`review-${qr.questionId}`}
-                      topicId={qr.topicId}
+                      question={q}
+                      gradedResult={qr}
+                      missCount={state.missedBucket[qr.topicId]?.misses ?? 1}
+                      onOpenTopic={onOpenTopic}
                       onOpenCitation={onOpenEvidenceCitation}
-                      compactButton
+                      onRecordVariationResult={onRecordConceptResult}
+                      defaultOpen={false}
                     />
                   </div>
                 </div>
@@ -739,24 +891,56 @@ export const PracticeExamView: React.FC<PracticeExamViewProps> = ({
       <section className="card" style={{ marginBottom: 28, borderColor: 'var(--border-strong)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
           <span className="label-tag accent">Practice Exam &amp; Official Practice Sheet Quiz</span>
-          <span className="label-tag">Timed · 50 Min</span>
-          <span className="label-tag">Hints &amp; Explain Why unlock after submit</span>
+          <span className={`label-tag ${launchMode === 'study' ? 'ok' : ''}`}>
+            {launchMode === 'study' ? 'Study Mode · Instant 5-Layer Help' : 'Timed Exam · 50 Min Strict'}
+          </span>
         </div>
         <h1 className="page-title" style={{ marginBottom: 10 }}>GEOG 104 — Lab Exam 2 Practice Exam</h1>
-        <p className="muted" style={{ margin: '0 0 22px', maxWidth: '68ch' }}>
-          Run your professor’s full <strong>12-question Lab Exam 2 Practice Sheet + Table 1</strong> as an interactive graded exam, or test yourself with fresh numbers in <strong>Form A</strong> &amp; <strong>Form B</strong>. Type your work or upload handwritten photos—scores, exact missed steps, and <strong>Explain Why</strong> deep breakdowns unlock after you submit.
+        <p className="muted" style={{ margin: '0 0 18px', maxWidth: '68ch' }}>
+          Run your professor’s full <strong>12-question Lab Exam 2 Practice Sheet + Table 1</strong>, or test yourself with fresh numbers in <strong>Form A</strong> &amp; <strong>Form B</strong>. Use <strong>Study Mode</strong> (default) for instant checking, progressive hints, interactive visuals, and variations—or switch to <strong>Timed Exam Mode</strong> for strict 50-minute exam conditions.
         </p>
 
+        {/* Clean Study Mode (Default) vs Timed Exam Mode Switch */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 18 }}>
+          <div className="depth-control" role="group" aria-label="Practice exam mode">
+            <button
+              type="button"
+              className={`depth-btn ${launchMode === 'study' ? 'active' : ''}`}
+              onClick={() => setLaunchMode('study')}
+            >
+              <Sparkles size={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+              Study Mode (Default)
+            </button>
+            <button
+              type="button"
+              className={`depth-btn ${launchMode === 'timed' ? 'active' : ''}`}
+              onClick={() => setLaunchMode('timed')}
+            >
+              <Clock size={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+              Timed Exam (50 min)
+            </button>
+          </div>
+          <span className="subtle" style={{ fontSize: 12.5 }}>
+            {launchMode === 'study'
+              ? 'Immediate feedback, progressive hints, 5-layer visuals & inline Try Again variations.'
+              : 'Hints and solutions stay locked until you submit; full 5-layer review unlocks after.'}
+          </span>
+        </div>
+
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-          <button type="button" className="btn-primary" onClick={() => onStartExam('P')}>
+          <button type="button" className="btn-primary" onClick={() => onStartExam('P', launchMode)}>
             <Play size={15} />
             Start Lab Exam 2 Practice Sheet (All 12 Qs)
           </button>
-          <button type="button" className="btn-secondary" onClick={() => onStartExam('A')}>
+          <button type="button" className="btn-secondary" onClick={() => onStartExam('A', launchMode)}>
             Form A (New numbers · 11 Qs)
           </button>
-          <button type="button" className="btn-secondary" onClick={() => onStartExam('B')}>
+          <button type="button" className="btn-secondary" onClick={() => onStartExam('B', launchMode)}>
             Form B (Alternate · 11 Qs)
+          </button>
+          <button type="button" className="btn-ghost" onClick={() => onOpenTopic('koppen-classification')}>
+            <BookOpen size={14} />
+            Open Köppen Walkthrough
           </button>
         </div>
 

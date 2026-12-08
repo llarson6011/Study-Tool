@@ -1,20 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  Eye,
-  EyeOff,
+  ChevronDown,
+  ChevronRight,
   FileText,
-  List,
-  PanelRightClose,
-  PanelRightOpen,
-  Sparkles,
+  Maximize2,
+  Minimize2,
+  Pin,
+  PinOff,
+  Target,
   X,
 } from 'lucide-react';
 import type { ExplanationDepth, SourceCitation, SourceDocument, StudyForgeState } from '../types';
 import { getTopicById, TOPIC_LESSONS } from '../data/topics';
+import { TOPIC_GUIDED_SCAFFOLDS } from '../data/guidedGuides';
 import { PdfSourceViewer } from './PdfSourceViewer';
 import { LessonVisualLab } from './LessonVisualLab';
 import { ExplainWhyBox } from './ExplainWhyBox';
@@ -22,6 +25,8 @@ import { ExplainWhyBox } from './ExplainWhyBox';
 interface LearnItViewProps {
   state: StudyForgeState;
   sources: SourceDocument[];
+  focusMode: boolean;
+  onToggleFocusMode: () => void;
   onSelectTopic: (topicId: string) => void;
   onSetDepth: (depth: ExplanationDepth) => void;
   onOpenCitation: (sourceId: string, pdfPage: number, label: string) => void;
@@ -32,77 +37,37 @@ interface LearnItViewProps {
   onStartDrill: (topicId: string) => void;
 }
 
-interface LessonPhotoMeta {
-  src: string;
-  caption: string;
-  spotNote: string;
+const PDF_DRAWER_PREFS_KEY = 'study-forge-pdf-drawer-v1';
+
+interface PdfDrawerPrefs {
+  pinned: boolean;
+  width: number;
 }
 
-const TOPIC_PHOTOS: Record<string, LessonPhotoMeta> = {
-  'koppen-classification': {
-    src: '/images/lab6-climate-biomes.jpg',
-    caption: 'Boreal forest & alpine treeline · Lab 6',
-    spotNote: 'Look where trees stop climbing the slope: when every month stays below 10°C, you cross into Polar Tundra (ET)—always tested FIRST on the flowchart.',
-  },
-  'climate-biomes': {
-    src: '/images/lab6-climate-biomes.jpg',
-    caption: 'Mountain precipitation & biome transition · Lab 6',
-    spotNote: 'Notice dense conifer forest on moist windward slopes—precipitation always requires TWO conditions: moist air masses + a lifting mechanism.',
-  },
-  'soil-horizons-color': {
-    src: '/images/lab7-soil-morphology.jpg',
-    caption: 'Natural soil profile horizons · Lab 7',
-    spotNote: 'Scan top-to-bottom: dark humus-rich A horizon (low Value) → pale leached E horizon (eluviation loss) → warm iron-rich B horizon (high Chroma).',
-  },
-  'soil-texture-consistence': {
-    src: '/images/lab7-soil-morphology.jpg',
-    caption: 'Textural layers & clay cohesion · Lab 7',
-    spotNote: 'Subsurface clay accumulation in the B horizon boosts porosity, plasticity, and rupture resistance—while coarser sandy layers drain fastest.',
-  },
-  'aerial-photo-interpretation': {
-    src: '/images/lab8-aerial-geomorphology.jpg',
-    caption: 'Entrenched canyon & directional shadows · Lab 8',
-    spotNote: 'Compare sunlit vs. shaded canyon walls: shadows fall opposite the sun (Northern Hemisphere mid-morning SE sun → NW shadows).',
-  },
-  'geologic-time-hazards': {
-    src: '/images/lab8-aerial-geomorphology.jpg',
-    caption: 'Exposed sedimentary strata in canyon walls · Lab 8',
-    spotNote: 'Trace the horizontal rock beds from bottom (oldest) to top (youngest)—Superposition in action. Anything cutting across them is younger.',
-  },
-  'stream-discharge': {
-    src: '/images/hero-braided-river.jpg',
-    caption: 'Channel geometry & flow velocity · Lab 9',
-    spotNote: 'Watch where active water threads pinch narrower: at constant discharge Q = w · d · v, shrinking cross-sectional area forces velocity v upward.',
-  },
-  'fluvial-landforms': {
-    src: '/images/lab9-fluvial.jpg',
-    caption: 'Meandering river, point bars & oxbow lake · Lab 9',
-    spotNote: 'Spot the light sandy point bar on the inside bend, the eroding outer cutbank, and the darker still oxbow lake left behind on the floodplain.',
-  },
-  'flood-frequency': {
-    src: '/images/lab9-fluvial.jpg',
-    caption: 'Alluvial floodplain built by recurring floods · Lab 9',
-    spotNote: 'A broad flat floodplain records repeated overbank flows—statistically, the mean annual flood has a recurrence interval (RI) of 2.33 years.',
-  },
-  'slope-gradient-knickpoints': {
-    src: '/images/hero-braided-river.jpg',
-    caption: 'Valley gradient & longitudinal profile · Lab 5 & Nov 24',
-    spotNote: 'Follow the slope down-valley: rise and run must share identical units before computing % slope = (rise/run)×100 or ° slope = invtan(rise/run).',
-  },
-};
-
-type LessonStep = 0 | 1 | 2 | 3;
-
-const STEP_LABELS: { id: LessonStep; label: string }[] = [
-  { id: 0, label: '1. Visual & Idea' },
-  { id: 1, label: '2. Method & Example' },
-  { id: 2, label: '3. Watch Your Traps' },
-  { id: 3, label: '4. Quick Check' },
-];
+function loadDrawerPrefs(): PdfDrawerPrefs {
+  try {
+    const raw = localStorage.getItem(PDF_DRAWER_PREFS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<PdfDrawerPrefs>;
+      return {
+        pinned: Boolean(parsed.pinned),
+        width:
+          typeof parsed.width === 'number' && parsed.width >= 340 && parsed.width <= 720
+            ? parsed.width
+            : 460,
+      };
+    }
+  } catch {
+    // ignore
+  }
+  return { pinned: false, width: 460 };
+}
 
 export const LearnItView: React.FC<LearnItViewProps> = ({
   state,
   sources,
+  focusMode,
+  onToggleFocusMode,
   onSelectTopic,
   onSetDepth,
   onOpenCitation,
@@ -114,30 +79,95 @@ export const LearnItView: React.FC<LearnItViewProps> = ({
 }) => {
   const topic = getTopicById(state.selectedTopicId) ?? TOPIC_LESSONS[0];
   const topicIndex = TOPIC_LESSONS.findIndex((t) => t.id === topic.id);
+  const prevTopic = TOPIC_LESSONS[(topicIndex - 1 + TOPIC_LESSONS.length) % TOPIC_LESSONS.length];
   const nextTopic = TOPIC_LESSONS[(topicIndex + 1) % TOPIC_LESSONS.length];
+  const scaffold = TOPIC_GUIDED_SCAFFOLDS[topic.id];
 
   const [selectedChoice, setSelectedChoice] = useState<Record<string, number>>({});
   const [checkedChoice, setCheckedChoice] = useState<Record<string, boolean>>({});
-  const [mobileDrawer, setMobileDrawer] = useState<'none' | 'topics' | 'source'>('none');
-  const [activeStep, setActiveStep] = useState<LessonStep>(0);
-  const [showAllSections, setShowAllSections] = useState(false);
-  const [showPhotoSpot, setShowPhotoSpot] = useState(false);
-  const [focusMode, setFocusMode] = useState(false);
+  const [topicsMenuOpen, setTopicsMenuOpen] = useState(false);
 
-  // Reset step & photo spot cleanly when switching topics
+  // Quiet progressive disclosures (secondary content stays tucked until needed)
+  const [showWhyWorks, setShowWhyWorks] = useState(false);
+  const [showDeepNotes, setShowDeepNotes] = useState(false);
+  const [showSourcesList, setShowSourcesList] = useState(false);
+  const [showInlineDiagram, setShowInlineDiagram] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  // Collapsible, pinnable, resizable right-side PDF drawer (collapsed by default!)
+  const [drawerPrefs, setDrawerPrefs] = useState<PdfDrawerPrefs>(loadDrawerPrefs);
+  const [pdfDrawerOpen, setPdfDrawerOpen] = useState<boolean>(() => loadDrawerPrefs().pinned);
+  const resizingRef = useRef(false);
+  const readerPaneRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
-    setActiveStep(0);
-    setShowPhotoSpot(false);
+    try {
+      localStorage.setItem(PDF_DRAWER_PREFS_KEY, JSON.stringify(drawerPrefs));
+    } catch {
+      // ignore
+    }
+  }, [drawerPrefs]);
+
+  // Reset disclosures & scroll cleanly when switching chapters
+  useEffect(() => {
+    setShowWhyWorks(false);
+    setShowDeepNotes(state.explanationDepth === 'deep');
+    setShowSourcesList(false);
+    setShowInlineDiagram(false);
+    setScrollProgress(0);
+    setTopicsMenuOpen(false);
+    if (readerPaneRef.current) {
+      readerPaneRef.current.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
   }, [topic.id]);
 
-  const photo = TOPIC_PHOTOS[topic.id] ?? TOPIC_PHOTOS['koppen-classification'];
+  // Hairline reading progress tracker
+  useEffect(() => {
+    const el = readerPaneRef.current;
+    const handleScroll = () => {
+      if (el && el.scrollHeight > el.clientHeight + 20) {
+        const pct = (el.scrollTop / (el.scrollHeight - el.clientHeight)) * 100;
+        setScrollProgress(Math.max(0, Math.min(100, pct)));
+      } else {
+        const docH = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = docH > 0 ? (window.scrollY / docH) * 100 : 0;
+        setScrollProgress(Math.max(0, Math.min(100, pct)));
+      }
+    };
+    el?.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      el?.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [topic.id, pdfDrawerOpen, drawerPrefs.pinned]);
+
+  // Drag resize handlers for right PDF drawer
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      if (!resizingRef.current) return;
+      const newWidth = Math.max(340, Math.min(720, window.innerWidth - e.clientX));
+      setDrawerPrefs((prev) => ({ ...prev, width: Math.round(newWidth) }));
+    };
+    const onUp = () => {
+      if (resizingRef.current) {
+        resizingRef.current = false;
+        document.body.style.cursor = '';
+      }
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+  }, []);
 
   const handleCitationClick = (cit: SourceCitation) => {
     onOpenCitation(cit.sourceId, cit.pdfPage, cit.label);
-    setFocusMode(false); // Always reveal right PDF pane when clicking a citation
-    if (window.innerWidth <= 1080) {
-      setMobileDrawer('source');
-    }
+    setPdfDrawerOpen(true);
   };
 
   const handleSelectTopicAndSync = (topicId: string) => {
@@ -146,7 +176,15 @@ export const LearnItView: React.FC<LearnItViewProps> = ({
     if (next?.citations[0]) {
       onOpenCitation(next.citations[0].sourceId, next.citations[0].pdfPage, next.citations[0].label);
     }
-    setMobileDrawer('none');
+    setTopicsMenuOpen(false);
+  };
+
+  const togglePinDrawer = () => {
+    setDrawerPrefs((prev) => {
+      const nextPinned = !prev.pinned;
+      if (nextPinned) setPdfDrawerOpen(true);
+      return { ...prev, pinned: nextPinned };
+    });
   };
 
   const currentChoice = selectedChoice[topic.id];
@@ -159,437 +197,467 @@ export const LearnItView: React.FC<LearnItViewProps> = ({
     onQuickCheckResult(topic.id, currentChoice === topic.quickCheck.correctIndex);
   };
 
-  const renderTopicList = () => (
-    <div>
-      <p className="eyebrow" style={{ padding: '0 10px', marginBottom: 10 }}>
-        GEOG 104 · {TOPIC_LESSONS.length} Topics
-      </p>
-      {TOPIC_LESSONS.map((t) => {
-        const isActive = t.id === topic.id;
-        const passed = state.completedQuickChecks[t.id] === true;
-        const bucket = state.missedBucket[t.id];
-        return (
-          <button
-            key={t.id}
-            type="button"
-            className={`topic-list-btn ${isActive ? 'active' : ''}`}
-            onClick={() => handleSelectTopicAndSync(t.id)}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <span style={{ fontSize: 13.5, fontWeight: isActive ? 650 : 500, color: isActive ? 'var(--text)' : 'var(--text-secondary)' }}>
-                {t.shortTitle}
-              </span>
-              {bucket && !bucket.mastered ? (
-                <span className="mono" style={{ fontSize: 11, fontWeight: 600, color: 'var(--accent-ink)' }}>
-                  {bucket.misses}m
-                </span>
-              ) : passed ? (
-                <CheckCircle2 size={14} style={{ color: 'var(--ok)', flexShrink: 0 }} />
-              ) : null}
-            </div>
-            <span className="subtle" style={{ fontSize: 11.5 }}>
-              {t.labLabel} · {t.estimatedMinutes} min
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
-
-  const showStep = (step: LessonStep) => showAllSections || activeStep === step;
+  const isPinnedOpen = drawerPrefs.pinned && pdfDrawerOpen;
+  const isOverlayOpen = !drawerPrefs.pinned && pdfDrawerOpen;
+  const isQuickSummary = state.explanationDepth === 'quick';
 
   return (
-    <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-      {/* Mobile compact controls: collapsed topic drawer + one-tap Source opener */}
-      <div className="learn-mobile-bar">
-        <button type="button" className="btn-secondary" style={{ padding: '7px 11px', fontSize: 13 }} onClick={() => setMobileDrawer('topics')}>
-          <List size={15} />
-          Topics ({topic.shortTitle})
-        </button>
-        <button type="button" className="btn-primary" style={{ padding: '7px 12px', fontSize: 13, minHeight: 34 }} onClick={() => setMobileDrawer('source')}>
-          <FileText size={15} />
-          View source
-        </button>
-      </div>
+    <div className="pub-workspace">
+      {/* Whisper-quiet single reading bar + 2px hairline reading progress */}
+      <div className="pub-ribbon">
+        <div className="pub-ribbon-left">
+          <div style={{ position: 'relative' }}>
+            <button
+              type="button"
+              className="pub-ribbon-btn"
+              onClick={() => setTopicsMenuOpen((o) => !o)}
+              aria-expanded={topicsMenuOpen}
+              aria-label="Choose a chapter"
+            >
+              <BookOpen size={14} />
+              <span>
+                Chapters <span className="mono subtle">({topicIndex + 1}/{TOPIC_LESSONS.length})</span>
+              </span>
+              <ChevronDown size={13} />
+            </button>
 
-      <div className={`learn-shell ${focusMode ? 'focus-mode' : ''}`}>
-        {/* Left Pane: Topics */}
-        <aside className="learn-pane learn-topics-pane" aria-label="Study topics">
-          {renderTopicList()}
-        </aside>
-
-        {/* Middle Pane: Visual-First Chunked Lesson */}
-        <main className="learn-pane learn-content-pane">
-          <div className="learn-inner">
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14, marginBottom: 14 }}>
-              <div>
-                <p className="course-kicker" style={{ marginBottom: 4 }}>{topic.labLabel} · Learn It</p>
-                <h1 className="page-title">{topic.title}</h1>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <div className="depth-control" role="group" aria-label="Explanation depth">
-                  {(['quick', 'standard', 'deep'] as ExplanationDepth[]).map((mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      className={`depth-btn ${state.explanationDepth === mode ? 'active' : ''}`}
-                      onClick={() => onSetDepth(mode)}
-                    >
-                      {mode[0].toUpperCase() + mode.slice(1)}
-                    </button>
-                  ))}
-                </div>
-
-                <button
-                  type="button"
-                  className="btn-ghost"
-                  onClick={() => setFocusMode((f) => !f)}
-                  title={focusMode ? 'Show original PDF split view' : 'Expand visual lesson (hide PDF until citation clicked)'}
-                >
-                  {focusMode ? <PanelRightOpen size={15} /> : <PanelRightClose size={15} />}
-                  <span style={{ fontSize: 12.5 }}>{focusMode ? 'Show PDF' : 'Focus'}</span>
-                </button>
-              </div>
-            </div>
-
-            <p className="muted" style={{ margin: '0 0 14px', maxWidth: '64ch' }}>
-              {topic.summary}
-            </p>
-
-            {/* Compact Source Citations */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, marginBottom: 20 }}>
-              {topic.citations.map((cit) => (
-                <button
-                  key={`${cit.sourceId}-${cit.pdfPage}-${cit.label}`}
-                  type="button"
-                  className="citation-btn"
-                  onClick={() => handleCitationClick(cit)}
-                >
-                  <BookOpen size={12} />
-                  {cit.label}
-                </button>
-              ))}
-            </div>
-
-            {/* QUICK MODE — Visual Lab + Crisp Cheat Sheet */}
-            {state.explanationDepth === 'quick' && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                <LessonVisualLab topicId={topic.id} />
-
-                <div className="card-subtle" style={{ borderColor: 'var(--accent-border)' }}>
-                  <p className="eyebrow" style={{ color: 'var(--accent-ink)', marginBottom: 6 }}>Core Rule / Formula</p>
-                  <div className="mono" style={{ fontSize: 13.5, lineHeight: 1.55 }}>{topic.quick.keyFormulaOrRule}</div>
-                </div>
-
-                <section className="card">
-                  <h2 className="section-title" style={{ marginBottom: 14, fontSize: 18 }}>Key takeaways</h2>
-                  <ul style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    {topic.quick.bullets.map((b, i) => (
-                      <li key={i} style={{ color: 'var(--text-secondary)' }}>{b}</li>
-                    ))}
-                  </ul>
-                  <div style={{ marginTop: 16 }}>
-                    <button type="button" className="citation-btn" onClick={() => handleCitationClick(topic.quick.primaryCitation)}>
-                      <FileText size={12} />
-                      Open {topic.quick.primaryCitation.label}
-                    </button>
-                  </div>
-                </section>
-              </div>
-            )}
-
-            {/* STANDARD & DEEP — Chunked 4-Step Editorial Visual Flow */}
-            {state.explanationDepth !== 'quick' && (
-              <div>
-                {/* Stepper Bar (Hick's Law + Progressive Disclosure) */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 20 }}>
-                  <div className="lesson-steps-bar" style={{ flex: 1, margin: 0 }} role="tablist" aria-label="Lesson sections">
-                    {STEP_LABELS.map((st) => (
-                      <button
-                        key={st.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={!showAllSections && activeStep === st.id}
-                        className={`lesson-step-tab ${!showAllSections && activeStep === st.id ? 'active' : ''}`}
-                        onClick={() => {
-                          setShowAllSections(false);
-                          setActiveStep(st.id);
-                        }}
-                      >
-                        {st.label}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-ghost"
-                    style={{ fontSize: 12.5, whiteSpace: 'nowrap' }}
-                    onClick={() => setShowAllSections((v) => !v)}
-                  >
-                    {showAllSections ? 'Step-by-step' : 'Show all'}
-                  </button>
-                </div>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
-                  {/* STEP 1: Visual Field Photo + Plain-English Idea + Interactive Lab */}
-                  {showStep(0) && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                      {/* Large Editorial Field Photo with "Show what to look for" overlay */}
-                      <figure className="lesson-figure">
-                        <img src={photo.src} alt={photo.caption} className="lesson-figure-img" />
-                        {showPhotoSpot && (
-                          <div className="lesson-spot" role="note">
-                            <strong style={{ color: '#c0e0cb', display: 'block', marginBottom: 3, fontSize: 12 }}>
-                              What to look for
-                            </strong>
-                            {photo.spotNote}
-                          </div>
-                        )}
-                        <figcaption className="lesson-figure-bar">
-                          <span>{photo.caption}</span>
-                          <button
-                            type="button"
-                            className="btn-secondary"
-                            style={{ padding: '6px 12px', minHeight: 32, fontSize: 12.5 }}
-                            aria-pressed={showPhotoSpot}
-                            onClick={() => setShowPhotoSpot((v) => !v)}
-                          >
-                            {showPhotoSpot ? <EyeOff size={13} /> : <Eye size={13} />}
-                            {showPhotoSpot ? 'Hide photo guidance' : 'Show what to look for'}
-                          </button>
-                        </figcaption>
-                      </figure>
-
-                      {/* Plain-English Idea */}
-                      <section className="card">
-                        <p className="eyebrow" style={{ color: 'var(--accent-ink)' }}>What to notice · Plain-English Idea</p>
-                        <p style={{ margin: '0 0 14px', fontSize: 15.5, color: 'var(--text)', maxWidth: '62ch' }}>
-                          {topic.standard.simpleIntro}
-                        </p>
-                        <div className="card-subtle" style={{ borderColor: 'var(--accent-border)' }}>
-                          <span className="eyebrow" style={{ marginBottom: 4, display: 'block' }}>Core Rule</span>
-                          <span className="mono" style={{ fontSize: 13 }}>{topic.quick.keyFormulaOrRule}</span>
-                        </div>
-                      </section>
-
-                      {/* Hands-On Interactive Visual Sandbox */}
-                      <LessonVisualLab topicId={topic.id} />
-
-                      {!showAllSections && (
-                        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                          <button type="button" className="btn-primary" onClick={() => setActiveStep(1)}>
-                            Next: Method &amp; Worked Example
-                            <ArrowRight size={15} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* STEP 2: Class Method & Worked Example */}
-                  {showStep(1) && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                      <section className="card">
-                        <p className="eyebrow">Class &amp; Lab Method</p>
-                        <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 11, maxWidth: '64ch' }}>
-                          {topic.standard.classMethod.map((step, idx) => (
-                            <li key={idx} style={{ color: 'var(--text-secondary)' }}>{step}</li>
-                          ))}
-                        </ol>
-                      </section>
-
-                      <section className="card">
-                        <p className="eyebrow">Worked Example</p>
-                        <h2 className="section-title" style={{ marginBottom: 6, fontSize: 19 }}>{topic.standard.workedExample.title}</h2>
-                        <p className="subtle" style={{ fontSize: 13.5, margin: '0 0 16px' }}>
-                          Given: {topic.standard.workedExample.given}
-                        </p>
-
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                          {topic.standard.workedExample.steps.map((s, idx) => (
-                            <div key={idx} className="card-subtle">
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
-                                <strong style={{ fontSize: 14 }}>{s.step}</strong>
-                                {s.citation && (
-                                  <button type="button" className="citation-btn" onClick={() => handleCitationClick(s.citation!)}>
-                                    {s.citation.label}
-                                  </button>
-                                )}
-                              </div>
-                              <div className="muted" style={{ fontSize: 13.5 }}>{s.detail}</div>
-                            </div>
-                          ))}
-                        </div>
-
-                        <div
-                          style={{
-                            marginTop: 16,
-                            padding: '12px 15px',
-                            borderRadius: 10,
-                            background: 'var(--accent-soft)',
-                            border: '1px solid var(--accent-border)',
-                            fontSize: 14,
-                          }}
-                        >
-                          <strong style={{ color: 'var(--accent-ink)' }}>Result: </strong>
-                          <span>{topic.standard.workedExample.result}</span>
-                        </div>
-                      </section>
-
-                      {!showAllSections && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-                          <button type="button" className="btn-secondary" onClick={() => setActiveStep(0)}>
-                            ← Back to Visual
-                          </button>
-                          <button type="button" className="btn-primary" onClick={() => setActiveStep(2)}>
-                            Next: Watch Your Traps
-                            <ArrowRight size={15} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* STEP 3: Common & Personal Graded-Lab Traps + Deep Dive */}
-                  {showStep(2) && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-                      <section className="card">
-                        <p className="eyebrow" style={{ color: 'var(--warn)' }}>Common Traps &amp; Your Graded-Lab Watchouts</p>
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                          {topic.standard.commonTraps.map((ct, idx) => {
-                            const isPersonal = ct.trap.startsWith('Your Graded');
-                            return (
-                              <div
-                                key={idx}
-                                className={isPersonal ? 'card-subtle' : undefined}
-                                style={{
-                                  borderColor: isPersonal ? 'var(--warn-border)' : undefined,
-                                  paddingBottom: !isPersonal && idx < topic.standard.commonTraps.length - 1 ? 14 : isPersonal ? 14 : 0,
-                                  borderBottom: !isPersonal && idx < topic.standard.commonTraps.length - 1 ? '1px solid var(--border)' : undefined,
-                                }}
-                              >
-                                <div style={{ fontWeight: 600, fontSize: 14.5, marginBottom: 5, color: isPersonal ? 'var(--warn)' : 'var(--text)' }}>
-                                  {ct.trap}
-                                </div>
-                                <div className="muted" style={{ fontSize: 13.5, marginBottom: ct.citation ? 10 : 0, maxWidth: '64ch' }}>
-                                  {ct.fix}
-                                </div>
-                                {ct.citation && (
-                                  <button type="button" className="citation-btn" onClick={() => handleCitationClick(ct.citation!)}>
-                                    <FileText size={11} />
-                                    {ct.citation.label}
-                                  </button>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </section>
-
-                      {state.explanationDepth === 'deep' && (
-                        <section className="card">
-                          <p className="eyebrow">Deep Dive · Edge Cases &amp; Exam Checklist</p>
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 18 }}>
-                            {topic.deep.deepNotes.map((note, idx) => (
-                              <p key={idx} className="muted" style={{ margin: 0, fontSize: 13.5 }}>{note}</p>
-                            ))}
-                          </div>
-
-                          {topic.deep.edgeCases.map((ec, idx) => (
-                            <div key={idx} className="card-subtle" style={{ marginBottom: 10 }}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
-                                <strong style={{ fontSize: 13.5 }}>{ec.caseTitle}</strong>
-                                {ec.citation && (
-                                  <button type="button" className="citation-btn" onClick={() => handleCitationClick(ec.citation!)}>
-                                    {ec.citation.label}
-                                  </button>
-                                )}
-                              </div>
-                              <div className="muted" style={{ fontSize: 13.5 }}>{ec.explanation}</div>
-                            </div>
-                          ))}
-
-                          <p className="eyebrow" style={{ marginTop: 16 }}>Exam Execution Checklist</p>
-                          <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13.5, color: 'var(--text-secondary)' }}>
-                            {topic.deep.decisionChecklist.map((item, idx) => (
-                              <li key={idx}>{item}</li>
-                            ))}
-                          </ol>
-                        </section>
-                      )}
-
-                      {!showAllSections && (
-                        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-                          <button type="button" className="btn-secondary" onClick={() => setActiveStep(1)}>
-                            ← Back to Example
-                          </button>
-                          <button type="button" className="btn-primary" onClick={() => setActiveStep(3)}>
-                            Next: Quick Check
-                            <ArrowRight size={15} />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* Quick Check Question (always visible in Quick mode or Step 4 / Show All) */}
-            {(state.explanationDepth === 'quick' || showStep(3)) && (
-              <section className="card" style={{ marginTop: 22 }}>
-                <p className="eyebrow" style={{ color: 'var(--accent-ink)' }}>
-                  <Sparkles size={12} style={{ verticalAlign: '-1px', marginRight: 5 }} />
-                  Check Your Understanding
-                </p>
-                <p style={{ margin: '0 0 16px', fontSize: 15.5, fontWeight: 550 }}>{topic.quickCheck.prompt}</p>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 9, marginBottom: 18 }}>
-                  {topic.quickCheck.options.map((opt, idx) => {
-                    const chosen = currentChoice === idx;
-                    let borderColor = chosen ? 'var(--accent-ink)' : 'var(--border-strong)';
-                    let bg = chosen ? 'var(--accent-soft)' : 'var(--surface-2)';
-                    if (isChecked) {
-                      if (idx === topic.quickCheck.correctIndex) {
-                        borderColor = 'var(--ok-border)';
-                        bg = 'var(--ok-soft)';
-                      } else if (chosen) {
-                        borderColor = 'var(--err-border)';
-                        bg = 'var(--err-soft)';
-                      }
-                    }
+            {topicsMenuOpen && (
+              <>
+                <div className="pub-popover-backdrop" onClick={() => setTopicsMenuOpen(false)} />
+                <div className="pub-topics-popover" role="menu" aria-label="GEOG 104 Chapters">
+                  <div className="pub-popover-head">GEOG 104 · Lab Exam 2 Chapters</div>
+                  {TOPIC_LESSONS.map((t, idx) => {
+                    const active = t.id === topic.id;
+                    const passed = state.completedQuickChecks[t.id] === true;
+                    const bucket = state.missedBucket[t.id];
                     return (
                       <button
-                        key={opt}
+                        key={t.id}
                         type="button"
-                        onClick={() => {
-                          setSelectedChoice((prev) => ({ ...prev, [topic.id]: idx }));
-                          setCheckedChoice((prev) => ({ ...prev, [topic.id]: false }));
-                        }}
-                        style={{
-                          textAlign: 'left',
-                          padding: '12px 15px',
-                          borderRadius: 10,
-                          border: `1px solid ${borderColor}`,
-                          background: bg,
-                          fontSize: 14,
-                          transition: 'border-color 120ms ease, background 120ms ease',
-                        }}
+                        role="menuitem"
+                        className={`pub-popover-item ${active ? 'active' : ''}`}
+                        onClick={() => handleSelectTopicAndSync(t.id)}
                       >
-                        {opt}
+                        <span className="mono subtle" style={{ fontSize: 11.5, width: 18 }}>
+                          {idx + 1}.
+                        </span>
+                        <span style={{ flex: 1, textAlign: 'left' }}>
+                          <span style={{ display: 'block', fontWeight: active ? 600 : 480, fontSize: 13.5 }}>
+                            {t.title}
+                          </span>
+                          <span className="subtle" style={{ fontSize: 11.5 }}>
+                            {t.labLabel} · {t.estimatedMinutes} min
+                          </span>
+                        </span>
+                        {bucket && !bucket.mastered ? (
+                          <span className="mono" style={{ fontSize: 11, color: 'var(--accent-ink)', fontWeight: 600 }}>
+                            {bucket.misses}m
+                          </span>
+                        ) : passed ? (
+                          <CheckCircle2 size={14} style={{ color: 'var(--ok)', flexShrink: 0 }} />
+                        ) : null}
                       </button>
                     );
                   })}
                 </div>
+              </>
+            )}
+          </div>
 
-                {!isChecked ? (
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-                    {state.explanationDepth !== 'quick' && !showAllSections ? (
-                      <button type="button" className="btn-secondary" onClick={() => setActiveStep(2)}>
-                        ← Back to Traps
+          <span className="pub-ribbon-sep" aria-hidden="true">·</span>
+          <span className="subtle" style={{ fontSize: 13 }}>
+            {topic.labLabel}
+          </span>
+        </div>
+
+        <div className="pub-ribbon-right">
+          <button
+            type="button"
+            className={`pub-ribbon-btn ${isQuickSummary ? 'active' : ''}`}
+            onClick={() => onSetDepth(isQuickSummary ? 'standard' : 'quick')}
+            title={isQuickSummary ? 'Switch back to full guided essay' : 'Switch to 30-second summary mode'}
+          >
+            {isQuickSummary ? 'Full lesson' : 'Quick summary'}
+          </button>
+
+          <button
+            type="button"
+            className={`pub-ribbon-btn ${pdfDrawerOpen ? 'active' : ''}`}
+            onClick={() => setPdfDrawerOpen((o) => !o)}
+            title="Open or hide the original professor PDF drawer"
+          >
+            <FileText size={14} />
+            <span>{pdfDrawerOpen ? 'Hide PDF' : 'Original PDF'}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`pub-ribbon-btn ${focusMode ? 'active' : ''}`}
+            onClick={onToggleFocusMode}
+            title={focusMode ? 'Exit distraction-free focus mode (Esc)' : 'Enter distraction-free focus mode'}
+          >
+            {focusMode ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+            <span>{focusMode ? 'Exit focus' : 'Focus'}</span>
+          </button>
+        </div>
+
+        <div className="pub-progress-track" aria-hidden="true">
+          <div className="pub-progress-fill" style={{ width: `${scrollProgress}%` }} />
+        </div>
+      </div>
+
+      {/* Main Publication Canvas + Optional Pinned Right PDF Drawer */}
+      <div
+        className={`pub-split ${isPinnedOpen ? 'with-pinned-pdf' : ''}`}
+        style={
+          isPinnedOpen
+            ? ({ '--pdf-drawer-width': `${drawerPrefs.width}px` } as React.CSSProperties)
+            : undefined
+        }
+      >
+        <article className="pub-reader" ref={readerPaneRef}>
+          {/* CHAPTER OPENING (Comfortable 660px measure, generous breathing room) */}
+          <header className="pub-prose pub-chapter-header">
+            <p className="pub-kicker">
+              {topic.labLabel} · Chapter {topicIndex + 1} of {TOPIC_LESSONS.length}
+              {state.missedBucket[topic.id] && !state.missedBucket[topic.id].mastered
+                ? ` · Priority review (${state.missedBucket[topic.id].streak}/3 streak)`
+                : ''}
+            </p>
+            <h1 className="pub-title">{topic.title}</h1>
+            <p className="pub-lead">
+              {scaffold?.whatFiguringOut ?? topic.standard.simpleIntro}
+            </p>
+          </header>
+
+          {/* QUICK SUMMARY MODE (30-second crisp recap + breakout visual) */}
+          {isQuickSummary ? (
+            <>
+              <section className="pub-breakout" aria-label="Interactive visual">
+                <div className={topic.id === 'koppen-classification' ? '' : 'pub-visual-frame'}>
+                  <LessonVisualLab
+                    topicId={topic.id}
+                    essayMode={topic.id === 'koppen-classification'}
+                    onOpenCitation={(sourceId, pdfPage, label) => handleCitationClick({ sourceId, pdfPage, label })}
+                  />
+                </div>
+              </section>
+
+              <section className="pub-prose pub-chapter-section">
+                <div className="pub-rule-quote mono">{topic.quick.keyFormulaOrRule}</div>
+                <h2 className="pub-h2">Key takeaways</h2>
+                <ul className="pub-list">
+                  {topic.quick.bullets.map((b, i) => (
+                    <li key={i}>{b}</li>
+                  ))}
+                </ul>
+              </section>
+            </>
+          ) : (
+            /* FULL INTERACTIVE PUBLICATION ESSAY */
+            <>
+              {/* BEAT 1: Open Editorial Glossary (Zero heavy boxes!) */}
+              {scaffold && (
+                <section className="pub-prose pub-glossary" aria-label="Terms and symbols">
+                  <div className="pub-glossary-title">Before we begin — what the symbols mean</div>
+                  <dl className="pub-glossary-grid">
+                    {scaffold.symbolsAndTerms.map((item) => (
+                      <div key={item.term} className="pub-glossary-item">
+                        <dt className="mono">{item.term}</dt>
+                        <dd>{item.meaning}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              )}
+
+              {/* BEAT 2: WIDE BREAKOUT INTERACTIVE VISUAL (900px calm stage) */}
+              <section className="pub-breakout" aria-label="Interactive exploration">
+                <div className={topic.id === 'koppen-classification' ? '' : 'pub-visual-frame'}>
+                  <LessonVisualLab
+                    topicId={topic.id}
+                    essayMode={topic.id === 'koppen-classification'}
+                    onOpenCitation={(sourceId, pdfPage, label) => handleCitationClick({ sourceId, pdfPage, label })}
+                  />
+                </div>
+
+                {/* Quiet inline access to the professor's original diagram */}
+                {scaffold && (
+                  <div className="pub-prose" style={{ marginTop: 18 }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
+                      <button
+                        type="button"
+                        className="pub-disclosure-btn"
+                        style={{ margin: 0 }}
+                        onClick={() => {
+                          if (!showInlineDiagram) {
+                            onOpenCitation(
+                              scaffold.originalDiagramNote.sourceId,
+                              scaffold.originalDiagramNote.pdfPage,
+                              scaffold.originalDiagramNote.label,
+                            );
+                          }
+                          setShowInlineDiagram((v) => !v);
+                        }}
+                        aria-expanded={showInlineDiagram}
+                      >
+                        {showInlineDiagram ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                        View original course diagram inline ({scaffold.originalDiagramNote.label})
                       </button>
-                    ) : <span />}
+
+                      <button
+                        type="button"
+                        className="pub-text-link"
+                        onClick={() =>
+                          handleCitationClick({
+                            sourceId: scaffold.originalDiagramNote.sourceId,
+                            pdfPage: scaffold.originalDiagramNote.pdfPage,
+                            label: scaffold.originalDiagramNote.label,
+                          })
+                        }
+                      >
+                        Open in PDF drawer ↗
+                      </button>
+                    </div>
+
+                    {showInlineDiagram && (
+                      <div style={{ marginTop: 14, border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden', maxHeight: 540 }}>
+                        <PdfSourceViewer
+                          sources={sources}
+                          sourceId={scaffold.originalDiagramNote.sourceId}
+                          pdfPage={scaffold.originalDiagramNote.pdfPage}
+                          rotation={
+                            state.activeViewer.sourceId === scaffold.originalDiagramNote.sourceId &&
+                            state.activeViewer.pdfPage === scaffold.originalDiagramNote.pdfPage
+                              ? state.activeViewer.rotation
+                              : 0
+                          }
+                          highlightLabel={scaffold.originalDiagramNote.label}
+                          onChangeSource={onViewerSourceChange}
+                          onChangePage={onViewerPageChange}
+                          onRotate={onViewerRotate}
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
+              </section>
+
+              <hr className="pub-divider" />
+
+              {/* BEAT 3: HOW TO SOLVE IT, STEP BY STEP */}
+              <section className="pub-prose pub-chapter-section">
+                <h2 className="pub-h2">How to solve it, one step at a time</h2>
+
+                {scaffold && (
+                  <p className="pub-p">
+                    <strong>Where to look first:</strong> {scaffold.howToSpotNumbers}
+                  </p>
+                )}
+
+                <div className="pub-rule-quote mono">{topic.quick.keyFormulaOrRule}</div>
+
+                <ol className="pub-numbered-steps">
+                  {topic.standard.classMethod.map((step, idx) => (
+                    <li key={idx}>
+                      <span className="pub-step-num mono">{idx + 1}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+
+                {scaffold && (
+                  <>
+                    <button
+                      type="button"
+                      className="pub-disclosure-btn"
+                      onClick={() => setShowWhyWorks((v) => !v)}
+                      aria-expanded={showWhyWorks}
+                    >
+                      {showWhyWorks ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                      Why does this method work?
+                    </button>
+                    {showWhyWorks && (
+                      <div className="pub-disclosure-body">
+                        <p style={{ margin: 0 }}>{scaffold.whyMethodWorks}</p>
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
+
+              <hr className="pub-divider" />
+
+              {/* BEAT 4: WORKED EXAMPLE FROM COURSE DATA */}
+              <section className="pub-prose pub-chapter-section">
+                <div className="pub-figure-eyebrow">Worked Example · Course Data</div>
+                <h2 className="pub-h2" style={{ marginTop: 4 }}>{topic.standard.workedExample.title}</h2>
+                <p className="subtle" style={{ fontSize: 14, margin: '0 0 22px', lineHeight: 1.6 }}>
+                  Given: {topic.standard.workedExample.given}
+                </p>
+
+                <div className="pub-worked-flow">
+                  {topic.standard.workedExample.steps.map((s, idx) => (
+                    <div key={idx} className="pub-worked-step">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
+                        <strong style={{ fontSize: 15 }}>{s.step}</strong>
+                        {s.citation && (
+                          <button
+                            type="button"
+                            className="pub-text-link"
+                            style={{ fontSize: 12 }}
+                            onClick={() => handleCitationClick(s.citation!)}
+                          >
+                            {s.citation.label} ↗
+                          </button>
+                        )}
+                      </div>
+                      <p className="pub-p" style={{ margin: 0, fontSize: 15 }}>
+                        {s.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="pub-verdict ok" style={{ marginTop: 18 }}>
+                  <CheckCircle2 size={16} />
+                  <span>
+                    <strong>Result:</strong> <span className="mono">{topic.standard.workedExample.result}</span>
+                  </span>
+                </div>
+
+                {/* Quiet secondary disclosures (Explain why · Deeper intuition · Course sources) */}
+                <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <ExplainWhyBox
+                    topicId={topic.id}
+                    compactButton
+                    onOpenCitation={(sourceId, pdfPage, label) => handleCitationClick({ sourceId, pdfPage, label })}
+                  />
+
+                  <button
+                    type="button"
+                    className="pub-disclosure-btn"
+                    onClick={() => setShowDeepNotes((v) => !v)}
+                    aria-expanded={showDeepNotes}
+                  >
+                    {showDeepNotes ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                    Go deeper: edge cases &amp; exam checklist
+                  </button>
+
+                  {showDeepNotes && (
+                    <div className="pub-disclosure-body">
+                      <ul className="pub-list" style={{ marginBottom: 14 }}>
+                        {topic.deep.deepNotes.map((n, idx) => (
+                          <li key={idx}>{n}</li>
+                        ))}
+                      </ul>
+                      {topic.deep.edgeCases.map((ec, idx) => (
+                        <div key={idx} style={{ marginBottom: 10 }}>
+                          <strong style={{ fontSize: 14 }}>{ec.caseTitle}:</strong>{' '}
+                          <span className="muted" style={{ fontSize: 14 }}>{ec.explanation}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    className="pub-disclosure-btn"
+                    onClick={() => setShowSourcesList((v) => !v)}
+                    aria-expanded={showSourcesList}
+                  >
+                    {showSourcesList ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                    Course citations ({topic.citations.length} original PDF pages)
+                  </button>
+
+                  {showSourcesList && (
+                    <div className="pub-disclosure-body" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      {topic.citations.map((cit) => (
+                        <button
+                          key={`${cit.sourceId}-${cit.pdfPage}-${cit.label}`}
+                          type="button"
+                          className="citation-btn"
+                          onClick={() => handleCitationClick(cit)}
+                        >
+                          <BookOpen size={12} />
+                          {cit.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              <hr className="pub-divider" />
+
+              {/* BEAT 5: MISTAKES TO WATCH OUT FOR */}
+              <section className="pub-prose pub-chapter-section">
+                <h2 className="pub-h2">Mistakes you’re most likely to make</h2>
+                <div className="pub-traps-list">
+                  {topic.standard.commonTraps.map((tr, idx) => (
+                    <div key={idx} className="pub-trap-note">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 10, flexWrap: 'wrap', marginBottom: 4 }}>
+                        <strong style={{ fontSize: 14.8, color: 'var(--text)' }}>{tr.trap}</strong>
+                        {tr.citation && (
+                          <button
+                            type="button"
+                            className="pub-text-link"
+                            style={{ fontSize: 12 }}
+                            onClick={() => handleCitationClick(tr.citation!)}
+                          >
+                            {tr.citation.label} ↗
+                          </button>
+                        )}
+                      </div>
+                      <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: 'var(--text-secondary)' }}>
+                        <strong style={{ color: 'var(--ok)' }}>Fix:</strong> {tr.fix}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              <hr className="pub-divider" />
+
+              {/* BEAT 6: SINGLE-FOCUS INDEPENDENT CHECK */}
+              <section className="pub-prose pub-chapter-section">
+                <div className="pub-check-panel">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                    <span className="pub-figure-eyebrow" style={{ margin: 0 }}>Check your understanding</span>
+                    {state.completedQuickChecks[topic.id] && (
+                      <span className="label-tag ok">Completed</span>
+                    )}
+                  </div>
+
+                  <p style={{ fontSize: 16.5, fontWeight: 550, margin: '0 0 18px', lineHeight: 1.55 }}>
+                    {topic.quickCheck.prompt}
+                  </p>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 18 }}>
+                    {topic.quickCheck.options.map((opt, idx) => {
+                      const chosen = currentChoice === idx;
+                      let cls = 'pub-choice-btn';
+                      if (isChecked && idx === topic.quickCheck.correctIndex) cls += ' correct';
+                      else if (isChecked && chosen && !isCorrectChoice) cls += ' wrong';
+                      else if (chosen) cls += ' chosen';
+
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          className={cls}
+                          onClick={() => {
+                            setSelectedChoice((prev) => ({ ...prev, [topic.id]: idx }));
+                            setCheckedChoice((prev) => ({ ...prev, [topic.id]: false }));
+                          }}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
                     <button
                       type="button"
                       className="btn-primary"
@@ -598,48 +666,74 @@ export const LearnItView: React.FC<LearnItViewProps> = ({
                     >
                       Check answer
                     </button>
+                    <button type="button" className="btn-ghost" onClick={() => onStartDrill(topic.id)}>
+                      <Target size={14} />
+                      Practice more variations
+                    </button>
                   </div>
-                ) : (
-                  <div className={`notice ${isCorrectChoice ? 'ok' : 'warn'}`}>
-                    {isCorrectChoice ? (
-                      <CheckCircle2 size={17} style={{ flexShrink: 0, marginTop: 2 }} />
-                    ) : (
-                      <AlertCircle size={17} style={{ flexShrink: 0, marginTop: 2 }} />
-                    )}
-                    <div style={{ flex: 1 }}>
-                      <strong>{isCorrectChoice ? 'Nice work — locked in.' : 'Good catch to fix now — queued in Missed Bucket.'}</strong>
-                      <div style={{ marginTop: 5, color: 'var(--text)' }}>{topic.quickCheck.explanation}</div>
-                      <div style={{ marginTop: 12, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                        <button type="button" className="citation-btn" onClick={() => handleCitationClick(topic.quickCheck.citation)}>
-                          {topic.quickCheck.citation.label}
-                        </button>
-                        {!isCorrectChoice ? (
-                          <button type="button" className="btn-primary" style={{ padding: '7px 13px', minHeight: 34, fontSize: 13 }} onClick={() => onStartDrill(topic.id)}>
-                            Drill this topic
-                          </button>
-                        ) : (
-                          <button type="button" className="btn-primary" style={{ padding: '7px 13px', minHeight: 34, fontSize: 13 }} onClick={() => handleSelectTopicAndSync(nextTopic.id)}>
-                            Next: {nextTopic.shortTitle} →
-                          </button>
-                        )}
-                      </div>
-                      <ExplainWhyBox
-                        key={`qc-${topic.id}`}
-                        topicId={topic.id}
-                        onOpenCitation={(sid, pg, lbl) => handleCitationClick({ sourceId: sid, pdfPage: pg, label: lbl })}
-                        compactButton
-                      />
-                    </div>
-                  </div>
-                )}
-              </section>
-            )}
-          </div>
-        </main>
 
-        {/* Right Pane: Original Slide / PDF Viewer (hidden cleanly in Focus Mode, auto-opens on citation click) */}
-        {!focusMode && (
-          <aside className="learn-pane learn-source-pane" aria-label="Original source viewer">
+                  {isChecked && (
+                    <div className={`pub-verdict ${isCorrectChoice ? 'ok' : 'err'}`} style={{ marginTop: 16 }}>
+                      {isCorrectChoice ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+                      <div>
+                        <strong>{isCorrectChoice ? 'Correct!' : 'Not quite — here is why:'}</strong>{' '}
+                        {topic.quickCheck.explanation}{' '}
+                        <button
+                          type="button"
+                          className="pub-text-link"
+                          style={{ display: 'inline', marginLeft: 4 }}
+                          onClick={() => handleCitationClick(topic.quickCheck.citation)}
+                        >
+                          Verify in {topic.quickCheck.citation.label} ↗
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </section>
+            </>
+          )}
+
+          {/* SERENE CHAPTER CONTINUITY FOOTER */}
+          <footer className="pub-prose pub-chapter-footer">
+            <button
+              type="button"
+              className="pub-nav-chapter"
+              onClick={() => handleSelectTopicAndSync(prevTopic.id)}
+            >
+              <span className="pub-nav-dir">
+                <ArrowLeft size={13} /> Previous chapter
+              </span>
+              <span className="pub-nav-name">{prevTopic.title}</span>
+            </button>
+
+            <button
+              type="button"
+              className="pub-nav-chapter right"
+              onClick={() => handleSelectTopicAndSync(nextTopic.id)}
+            >
+              <span className="pub-nav-dir">
+                Next chapter <ArrowRight size={13} />
+              </span>
+              <span className="pub-nav-name">{nextTopic.title}</span>
+            </button>
+          </footer>
+        </article>
+
+        {/* Pinned Right-Side PDF Source Pane (Desktop) */}
+        {isPinnedOpen && (
+          <aside className="learn-pane learn-pdf-pane learn-pdf-resizable" aria-label="Pinned source PDF viewer">
+            <div
+              className="pdf-resize-handle"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize PDF viewer width"
+              title="Drag to resize PDF drawer"
+              onMouseDown={() => {
+                resizingRef.current = true;
+                document.body.style.cursor = 'col-resize';
+              }}
+            />
             <PdfSourceViewer
               sources={sources}
               sourceId={state.activeViewer.sourceId}
@@ -649,46 +743,84 @@ export const LearnItView: React.FC<LearnItViewProps> = ({
               onChangeSource={onViewerSourceChange}
               onChangePage={onViewerPageChange}
               onRotate={onViewerRotate}
+              headerActions={
+                <>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={togglePinDrawer}
+                    title="Unpin PDF drawer"
+                    aria-label="Unpin PDF drawer"
+                  >
+                    <PinOff size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={() => setPdfDrawerOpen(false)}
+                    title="Close PDF drawer"
+                    aria-label="Close PDF drawer"
+                  >
+                    <X size={15} />
+                  </button>
+                </>
+              }
             />
           </aside>
         )}
       </div>
 
-      {/* Mobile Drawer for Topics or Source Viewer */}
-      {mobileDrawer !== 'none' && (
-        <div className="drawer-backdrop" onClick={() => setMobileDrawer('none')}>
-          <div className="drawer-sheet" onClick={(e) => e.stopPropagation()}>
-            <div
-              style={{
-                padding: '12px 16px',
-                borderBottom: '1px solid var(--border)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-              }}
-            >
-              <strong>{mobileDrawer === 'topics' ? 'Select Topic' : 'Original Source'}</strong>
-              <button type="button" className="btn-ghost" onClick={() => setMobileDrawer('none')} aria-label="Close drawer">
-                <X size={18} />
-              </button>
-            </div>
-            <div style={{ flex: 1, overflow: 'auto', padding: mobileDrawer === 'topics' ? 14 : 0 }}>
-              {mobileDrawer === 'topics' ? (
-                renderTopicList()
-              ) : (
-                <PdfSourceViewer
-                  sources={sources}
-                  sourceId={state.activeViewer.sourceId}
-                  pdfPage={state.activeViewer.pdfPage}
-                  rotation={state.activeViewer.rotation}
-                  highlightLabel={state.activeViewer.highlightLabel}
-                  onChangeSource={onViewerSourceChange}
-                  onChangePage={onViewerPageChange}
-                  onRotate={onViewerRotate}
-                />
-              )}
-            </div>
-          </div>
+      {/* Unpinned Slide-Over Right PDF Drawer (preserves exact reading scroll position!) */}
+      {isOverlayOpen && (
+        <div
+          className={`pdf-overlay-drawer ${focusMode ? 'focus-top' : ''}`}
+          style={{ width: drawerPrefs.width }}
+          role="dialog"
+          aria-label="Original course PDF drawer"
+        >
+          <div
+            className="pdf-resize-handle"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize PDF drawer width"
+            title="Drag to resize PDF drawer"
+            onMouseDown={() => {
+              resizingRef.current = true;
+              document.body.style.cursor = 'col-resize';
+            }}
+          />
+          <PdfSourceViewer
+            sources={sources}
+            sourceId={state.activeViewer.sourceId}
+            pdfPage={state.activeViewer.pdfPage}
+            rotation={state.activeViewer.rotation}
+            highlightLabel={state.activeViewer.highlightLabel}
+            onChangeSource={onViewerSourceChange}
+            onChangePage={onViewerPageChange}
+            onRotate={onViewerRotate}
+            headerActions={
+              <>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  onClick={togglePinDrawer}
+                  title="Pin PDF side-by-side"
+                  aria-label="Pin PDF side-by-side"
+                >
+                  <Pin size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="btn-ghost"
+                  onClick={() => setPdfDrawerOpen(false)}
+                  title="Close PDF drawer"
+                  aria-label="Close PDF drawer"
+                >
+                  <X size={15} />
+                </button>
+              </>
+            }
+          />
         </div>
       )}
     </div>

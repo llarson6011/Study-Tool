@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
 import { Compass, Layers, RotateCcw, Sliders, Sparkles } from 'lucide-react';
+import { KoppenGuidedWalkthrough } from './KoppenGuidedWalkthrough';
 
 interface LessonVisualLabProps {
   topicId: string;
+  onOpenCitation?: (sourceId: string, pdfPage: number, label: string) => void;
+  compact?: boolean;
+  essayMode?: boolean;
 }
 
 // =========================================================
@@ -1826,10 +1830,15 @@ const SlopeKnickpointLab: React.FC = () => {
   );
 };
 
-export const LessonVisualLab: React.FC<LessonVisualLabProps> = ({ topicId }) => {
+export const LessonVisualLab: React.FC<LessonVisualLabProps> = ({
+  topicId,
+  onOpenCitation,
+  compact = false,
+  essayMode = false,
+}) => {
   switch (topicId) {
     case 'koppen-classification':
-      return <KoppenLab />;
+      return <KoppenGuidedWalkthrough onOpenCitation={onOpenCitation} compact={compact} essayMode={essayMode} />;
     case 'climate-biomes':
       return <ClimateBiomesLab />;
     case 'soil-horizons-color':

@@ -187,6 +187,7 @@ export interface GradedQuestionResult {
 export interface PracticeExamAttempt {
   id: string;
   variantId: 'A' | 'B' | 'P';
+  mode?: 'study' | 'timed';
   title: string;
   startedAt: number;
   submittedAt?: number;
@@ -208,12 +209,14 @@ export interface PracticeExamAttempt {
 export interface MissedBucketEntry {
   topicId: string;
   misses: number;
-  streak: number; // 0..3; mastered when >= 3
+  streak: number; // 0..3; mastered when >= 3 independent solves in a row
   mastered: boolean;
   lastMissedAt: number;
   lastMistakeTypes: MistakeType[];
   lastPracticedAt?: number;
   sourceNote?: string;
+  assistedCorrect?: number;
+  independentCorrect?: number;
 }
 
 export interface DrillProblem {
@@ -244,6 +247,7 @@ export interface ActiveDrillState {
   hintRevealed?: boolean;
   lastResult?: {
     correct: boolean;
+    assisted?: boolean;
     submittedInput: string;
     mistakeType?: MistakeType;
     exactMissedStep?: string;

@@ -19,7 +19,7 @@ interface ExamReviewSheetViewProps {
   state: StudyForgeState;
   onOpenTopic: (topicId: string) => void;
   onStartDrill: (topicId: string) => void;
-  onStartExam: (variant: 'A' | 'B' | 'P') => void;
+  onStartExam: (variant: 'A' | 'B' | 'P', mode?: 'study' | 'timed') => void;
   onOpenCitation: (sourceId: string, pdfPage: number, label: string) => void;
 }
 
@@ -666,7 +666,11 @@ export const ExamReviewSheetView: React.FC<ExamReviewSheetViewProps> = ({
                   {/* Live Interactive Visual Chart */}
                   {showCharts && (
                     <div style={{ marginBottom: 16 }}>
-                      <LessonVisualLab topicId={topic.id} />
+                      <LessonVisualLab
+                        topicId={topic.id}
+                        compact
+                        onOpenCitation={(sourceId, pdfPage, label) => onOpenCitation(sourceId, pdfPage, label)}
+                      />
                     </div>
                   )}
 
@@ -739,10 +743,10 @@ export const ExamReviewSheetView: React.FC<ExamReviewSheetViewProps> = ({
           </span>
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <button type="button" className="btn-secondary" onClick={() => onStartExam('A')}>
+          <button type="button" className="btn-secondary" onClick={() => onStartExam('A', 'timed')}>
             Timed Form A
           </button>
-          <button type="button" className="btn-primary" onClick={() => onStartExam('P')}>
+          <button type="button" className="btn-primary" onClick={() => onStartExam('P', 'study')}>
             <ClipboardCheck size={15} />
             Take Practice Sheet (Form P)
           </button>

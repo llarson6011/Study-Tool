@@ -164,9 +164,10 @@ export function useStudyState() {
     }
   }, [state]);
 
-  // Live exam countdown when an exam is active and in progress
+  // Live exam countdown ONLY when a TIMED exam is active and in progress
   useEffect(() => {
     if (!state.activeExam || state.activeExam.status !== 'in_progress') return;
+    if (state.activeExam.mode === 'study') return;
     const id = window.setInterval(() => {
       setState((prev) => {
         if (!prev.activeExam || prev.activeExam.status !== 'in_progress') return prev;
@@ -274,14 +275,58 @@ export function useStudyState() {
     });
   };
 
-  const startPracticeExam = (variantId: 'A' | 'B' | 'P') => {
-    const fresh = createPracticeExamAttempt(variantId);
+  const startPracticeExam = (variantId: 'A' | 'B' | 'P', mode: 'study' | 'timed' = 'study') => {
+    const fresh = createPracticeExamAttempt(variantId, mode);
     setState((prev) => ({
       ...prev,
       activeTab: 'exam',
       activeExam: fresh,
       lastStudiedAt: Date.now(),
     }));
+  };
+
+  const recordConceptPracticeResult = (
+    topicId: string,
+    outcome: { correct: boolean; assisted: boolean; mistakeTypes?: MistakeType[] },
+  ) => {
+    setState((prev) => {
+      const nextBucket = { ...prev.missedBucket };
+      const existing = nextBucket[topicId];
+
+      if (outcome.correct) {
+        if (!existing) return prev;
+        const nextStreak = outcome.assisted ? existing.streak : existing.streak + 1;
+        nextBucket[topicId] = {
+          ...existing,
+          streak: nextStreak,
+          mastered: nextStreak >= 3,
+          assistedCorrect: (existing.assistedCorrect ?? 0) + (outcome.assisted ? 1 : 0),
+          independentCorrect: (existing.independentCorrect ?? 0) + (outcome.assisted ? 0 : 1),
+          lastPracticedAt: Date.now(),
+        };
+      } else {
+        nextBucket[topicId] = {
+          topicId,
+          misses: (existing?.misses ?? 0) + 1,
+          streak: 0,
+          mastered: false,
+          lastMissedAt: Date.now(),
+          lastPracticedAt: Date.now(),
+          sourceNote: existing?.sourceNote,
+          assistedCorrect: existing?.assistedCorrect ?? 0,
+          independentCorrect: existing?.independentCorrect ?? 0,
+          lastMistakeTypes: Array.from(
+            new Set([...(existing?.lastMistakeTypes ?? []), ...(outcome.mistakeTypes ?? ['concept error'])]),
+          ).slice(-3),
+        };
+      }
+
+      return {
+        ...prev,
+        missedBucket: nextBucket,
+        lastStudiedAt: Date.now(),
+      };
+    });
   };
 
   const updateExamResponse = (questionId: string, updater: (cur: StudentQuestionResponse) => StudentQuestionResponse) => {
@@ -445,13 +490,16 @@ export function useStudyState() {
         lastMistakeTypes: [],
       };
 
-      const newStreak = evalRes.correct ? curEntry.streak + 1 : 0;
+      const assisted = Boolean(prev.activeDrill.hintRevealed);
+      const newStreak = evalRes.correct ? (assisted ? curEntry.streak : curEntry.streak + 1) : 0;
       const newMastered = newStreak >= 3;
       const updatedEntry = {
         ...curEntry,
         misses: evalRes.correct ? curEntry.misses : curEntry.misses + 1,
         streak: newStreak,
         mastered: newMastered,
+        assistedCorrect: (curEntry.assistedCorrect ?? 0) + (evalRes.correct && assisted ? 1 : 0),
+        independentCorrect: (curEntry.independentCorrect ?? 0) + (evalRes.correct && !assisted ? 1 : 0),
         lastPracticedAt: Date.now(),
         lastMissedAt: evalRes.correct ? curEntry.lastMissedAt : Date.now(),
         lastMistakeTypes:
@@ -470,6 +518,7 @@ export function useStudyState() {
           ...prev.activeDrill,
           lastResult: {
             ...evalRes,
+            assisted,
             submittedInput: prev.activeDrill.draftInput,
           },
         },
@@ -553,6 +602,7 @@ export function useStudyState() {
     updateExamResponse,
     setExamQuestionIndex,
     submitPracticeExam,
+    recordConceptPracticeResult,
     closeActiveExamToLauncher,
     deleteExamAttempt,
     viewPastExam,

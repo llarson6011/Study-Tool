@@ -41,6 +41,7 @@ export const App: React.FC = () => {
     updateExamResponse,
     setExamQuestionIndex,
     submitPracticeExam,
+    recordConceptPracticeResult,
     closeActiveExamToLauncher,
     deleteExamAttempt,
     viewPastExam,
@@ -58,6 +59,7 @@ export const App: React.FC = () => {
   const pwa = usePwaInstall();
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [learnFocusMode, setLearnFocusMode] = useState(false);
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
@@ -82,7 +84,19 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    if (state.activeTab !== 'learn') {
+      setLearnFocusMode(false);
+    }
   }, [state.activeTab]);
+
+  useEffect(() => {
+    if (!learnFocusMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLearnFocusMode(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [learnFocusMode]);
 
   const unmasteredCount = Object.values(state.missedBucket).filter((b) => !b.mastered).length;
   // Auto-compact sidebar on Learn It so the 3-pane desktop layout gets maximum horizontal room
@@ -100,10 +114,13 @@ export const App: React.FC = () => {
 
   const toggleTheme = () => setTheme((cur) => (cur === 'dark' ? 'light' : 'dark'));
 
+  const isDistractionFree = state.activeTab === 'learn' && learnFocusMode;
+
   return (
-    <div className="app-layout">
+    <div className={`app-layout ${isDistractionFree ? 'distraction-free' : ''}`}>
       {/* Desktop Left Rail modeled on Study-Forge-Course-Home */}
-      <aside className={`sidebar ${isCompactSidebar ? 'compact' : ''}`} aria-label="Study Forge navigation">
+      {!isDistractionFree && (
+        <aside className={`sidebar ${isCompactSidebar ? 'compact' : ''}`} aria-label="Study Forge navigation">
         <div className="sidebar-header">
           <button
             type="button"
@@ -255,8 +272,10 @@ export const App: React.FC = () => {
           )}
         </div>
       </aside>
+      )}
 
       {/* Mobile Header (<=860px) */}
+      {!isDistractionFree && (
       <header className="mobile-header">
         <div className="mobile-header-top">
           <button type="button" className="brand-btn" onClick={() => setActiveTab('home')} aria-label="Study Forge Home">
@@ -325,9 +344,11 @@ export const App: React.FC = () => {
           </button>
         </nav>
       </header>
+      )}
 
       {/* Main Column */}
       <div className="app-body">
+        {!isDistractionFree && (
         <header className="course-topbar">
           <div className="course-topbar-left">
             {state.activeTab !== 'home' && (
@@ -353,6 +374,7 @@ export const App: React.FC = () => {
             </button>
           </div>
         </header>
+        )}
 
         <div className="main-area">
           {state.activeTab === 'home' && (
@@ -381,8 +403,8 @@ export const App: React.FC = () => {
               state={state}
               onOpenTopic={handleOpenTopic}
               onStartDrill={startDrillForTopic}
-              onStartExam={(variant) => {
-                startPracticeExam(variant);
+              onStartExam={(variant, mode) => {
+                startPracticeExam(variant, mode);
                 setActiveTab('exam');
               }}
               onOpenCitation={(sourceId, pdfPage, label) => openCitation(sourceId, pdfPage, label, 'sources')}
@@ -393,6 +415,8 @@ export const App: React.FC = () => {
             <LearnItView
               state={state}
               sources={allSources}
+              focusMode={learnFocusMode}
+              onToggleFocusMode={() => setLearnFocusMode((f) => !f)}
               onSelectTopic={selectTopic}
               onSetDepth={setDepth}
               onOpenCitation={(sourceId, pdfPage, label) => openCitation(sourceId, pdfPage, label)}
@@ -411,6 +435,7 @@ export const App: React.FC = () => {
               onUpdateResponse={updateExamResponse}
               onSetQuestionIndex={setExamQuestionIndex}
               onSubmitExam={submitPracticeExam}
+              onRecordConceptResult={recordConceptPracticeResult}
               onCloseToLauncher={closeActiveExamToLauncher}
               onDeleteAttempt={deleteExamAttempt}
               onViewPastExam={viewPastExam}

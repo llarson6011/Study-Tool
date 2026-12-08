@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import * as pdfjsLib from 'pdfjs-dist';
-import { ChevronLeft, ChevronRight, ExternalLink, RotateCw, ZoomIn, ZoomOut, AlertTriangle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ExternalLink, Maximize2, Minimize2, RotateCw, ZoomIn, ZoomOut, AlertTriangle } from 'lucide-react';
 import type { SourceDocument } from '../types';
 import { getPageMeta } from '../data/sources';
 
@@ -15,7 +15,10 @@ interface PdfSourceViewerProps {
   onChangeSource: (sourceId: string, page?: number) => void;
   onChangePage: (page: number) => void;
   onRotate: () => void;
+  headerActions?: React.ReactNode;
 }
+
+const PDF_ZOOM_STORAGE_KEY = 'study-forge-pdf-zoom-v1';
 
 function formatSlideRange(nums: number[]): string {
   if (nums.length === 0) return '';
@@ -44,10 +47,37 @@ export const PdfSourceViewer: React.FC<PdfSourceViewerProps> = ({
   onChangeSource,
   onChangePage,
   onRotate,
+  headerActions,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [zoom, setZoom] = useState(1.15);
+  const [zoom, setZoom] = useState(() => {
+    try {
+      const saved = parseFloat(localStorage.getItem(PDF_ZOOM_STORAGE_KEY) ?? '');
+      if (!Number.isNaN(saved) && saved >= 0.65 && saved <= 2.2) return saved;
+    } catch {
+      // ignore
+    }
+    return 1.15;
+  });
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PDF_ZOOM_STORAGE_KEY, String(zoom));
+    } catch {
+      // ignore
+    }
+  }, [zoom]);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsFullscreen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isFullscreen]);
   const [error, setError] = useState<string | null>(null);
   const [detectedSlides, setDetectedSlides] = useState<number[]>([]);
   const [docPageCount, setDocPageCount] = useState<number | null>(null);
@@ -146,7 +176,10 @@ export const PdfSourceViewer: React.FC<PdfSourceViewerProps> = ({
   const printedSlides = pageMeta?.slideNumbers ?? (detectedSlides.length >= 2 ? detectedSlides : undefined);
 
   return (
-    <div className="pdf-viewer-wrap" data-testid="pdf-source-viewer">
+    <div
+      className={`pdf-viewer-wrap ${isFullscreen ? 'pdf-fullscreen' : ''}`}
+      data-testid="pdf-source-viewer"
+    >
       <div className="pdf-toolbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: '1 1 200px' }}>
           <select
@@ -216,6 +249,15 @@ export const PdfSourceViewer: React.FC<PdfSourceViewerProps> = ({
           >
             <RotateCw size={15} />
           </button>
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => setIsFullscreen((f) => !f)}
+            aria-label={isFullscreen ? 'Exit full-screen PDF' : 'Full-screen PDF'}
+            title={isFullscreen ? 'Exit full-screen (Esc)' : 'Full-screen view'}
+          >
+            {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+          </button>
           {activeSource && (
             <a
               href={activeSource.url}
@@ -228,6 +270,7 @@ export const PdfSourceViewer: React.FC<PdfSourceViewerProps> = ({
               <ExternalLink size={15} />
             </a>
           )}
+          {headerActions}
         </div>
       </div>
 
@@ -256,8 +299,8 @@ export const PdfSourceViewer: React.FC<PdfSourceViewerProps> = ({
           {pageMeta?.section && <span className="muted">{pageMeta.section}</span>}
         </div>
         {highlightLabel && (
-          <span className="subtle mono" style={{ fontSize: 11.5 }}>
-            Cited: {highlightLabel}
+          <span className="label-tag warn mono" style={{ fontSize: 11.5 }}>
+            Target: {highlightLabel}
           </span>
         )}
       </div>

@@ -1150,7 +1150,10 @@ export function getExamQuestions(variantId: 'A' | 'B' | 'P'): ExamQuestion[] {
   return variantId === 'A' ? VARIANT_A_QUESTIONS : VARIANT_B_QUESTIONS;
 }
 
-export function createPracticeExamAttempt(variantId: 'A' | 'B' | 'P'): PracticeExamAttempt {
+export function createPracticeExamAttempt(
+  variantId: 'A' | 'B' | 'P',
+  mode: 'study' | 'timed' = 'study',
+): PracticeExamAttempt {
   const qs = getExamQuestions(variantId);
   const responses: Record<string, StudentQuestionResponse> = {};
   for (const q of qs) {
@@ -1159,6 +1162,7 @@ export function createPracticeExamAttempt(variantId: 'A' | 'B' | 'P'): PracticeE
   return {
     id: `exam-${variantId}-${Date.now()}`,
     variantId,
+    mode,
     title:
       variantId === 'P'
         ? 'GEOG 104 Lab Exam 2 — Official Practice Sheet Quiz (All 12 Qs)'
@@ -2609,6 +2613,14 @@ export function gradePracticeExam(attempt: PracticeExamAttempt): PracticeExamAtt
       weakestTopicId,
     },
   };
+}
+
+export function gradeSingleExamQuestion(
+  attempt: PracticeExamAttempt,
+  questionId: string,
+): GradedQuestionResult | undefined {
+  const graded = gradePracticeExam({ ...attempt, remainingSeconds: Math.max(attempt.remainingSeconds, 300) });
+  return graded.graded?.questionResults.find((r) => r.questionId === questionId);
 }
 
 // Fresh drill bank (4 problems per topic so 3-in-a-row mastery tests genuine recall!)

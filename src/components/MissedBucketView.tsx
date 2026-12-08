@@ -242,10 +242,12 @@ export const MissedBucketView: React.FC<MissedBucketViewProps> = ({
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
                     <strong>
                       {res.correct
-                        ? mastered
-                          ? 'Correct — Topic Mastered (3 in a row)!'
-                          : `Correct (${streak}/3 in a row)`
-                        : 'Incorrect — streak reset to 0/3'}
+                        ? res.assisted
+                          ? `Correct (Assisted — solve next variation without hints for independent mastery · ${streak}/3)`
+                          : mastered
+                            ? 'Independent Correct — Topic Mastered (3 in a row)!'
+                            : `Independent Correct (${streak}/3 in a row)`
+                        : 'Incorrect — independent streak reset to 0/3'}
                     </strong>
                     {res.mistakeType && <span className="label-tag err">{res.mistakeType}</span>}
                   </div>
