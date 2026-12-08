@@ -2952,3 +2952,248 @@ h4 {
     height: auto;
   }
 }
+
+
+/* ===================================================================== */
+/* MULTI-COURSE WORKSPACE SWITCHER, ACTIVE COURSE CARDS & 8.5×11" PRINT  */
+/* ===================================================================== */
+.sidebar-ws-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 4px;
+}
+
+.sidebar-ws-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.sidebar-ws-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.sidebar-ws-btn.active {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.sidebar-ws-btn.archived {
+  border-style: dashed;
+}
+
+.sidebar.compact .sidebar-ws-btn {
+  justify-content: center;
+  padding: 7px 4px;
+}
+
+.sidebar-ws-btn .ws-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface-2);
+  color: var(--text-secondary);
+}
+
+.sidebar-ws-btn.active .ws-code {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.sidebar-ws-btn .ws-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.22;
+}
+
+.sidebar-ws-btn .ws-text strong {
+  font-size: 12.6px;
+  font-weight: 620;
+  color: var(--text);
+}
+
+.sidebar-ws-btn .ws-text span {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mc-active-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.mc-course-card {
+  display: flex;
+  flex-direction: column;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.mc-course-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.mc-photo-banner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 174px;
+  padding: 0;
+  border: none;
+  background: var(--surface-2);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.mc-photo-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 280ms ease;
+}
+
+.mc-photo-banner:hover img {
+  transform: scale(1.03);
+}
+
+.mc-photo-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 16px 18px;
+  color: #f9faf8;
+  background: linear-gradient(180deg, rgba(16, 18, 20, 0.14) 0%, rgba(16, 18, 20, 0.78) 100%);
+}
+
+.mc-plan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+/* Adaptive 8.5×11" Note-Sheet Draft */
+.note-sheet-85x11 {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.note-sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1.5px solid var(--border-strong);
+}
+
+.note-sheet-cols {
+  column-count: 2;
+  column-gap: 18px;
+}
+
+.note-sheet-block {
+  break-inside: avoid;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  background: var(--bg);
+}
+
+.note-sheet-block.priority {
+  border-color: var(--warn-border);
+  background: var(--warn-soft);
+}
+
+@media (max-width: 860px) {
+  .mc-active-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mc-plan-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .note-sheet-cols {
+    column-count: 1;
+  }
+}
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.45in;
+  }
+
+  .sidebar,
+  .mobile-header,
+  .course-topbar,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-layout,
+  .app-body,
+  .main-area,
+  .page-container {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .note-sheet-85x11 {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  .note-sheet-cols {
+    column-count: 2 !important;
+    column-gap: 14px !important;
+  }
+
+  .note-sheet-block {
+    background: #ffffff !important;
+    border-color: #cccccc !important;
+  }
+}

@@ -1,0 +1,39 @@
+# StudyForge Changelog
+
+## v2.0.0 — 2026-12-08 — Multi-Course Expansion (GEOG 104 Lec 3 + GEOG 178 Exam 2 + Archived Lab 2)
+
+### Added
+- **Multi-Course Architecture & Storage Isolation:**
+  - `src/types/courses.ts`: 5-level concept mastery model (`not_learned`, `recognized`, `assisted`, `understood`, `independent_mastery`), slide evidence records, missing-resource notices, mixed-format exam items, and student question records.
+  - `src/hooks/useMultiCourseState.ts`: Isolated persistence under `localStorage['study-forge-multicourse-v1']`, preserving `localStorage['study-forge-geog104-v2']` untouched for archived Lab Exam 2.
+  - `src/data/courseRegistry.ts`: Active workspace registry, pure verified calculators (`computeEroiAndNetEnergy`, `computeEarthquakeScaleRatio`), mixed-format grader labeling `Verified Course Key` vs. `Source-Grounded Rubric (AI-Judged)`, and 90-minute/day Adaptive Daily Study Planner with prerequisite ordering and missed-day auto-redistribution.
+- **Course Ingestion & Multi-Slide Visual Extraction:**
+  - `scripts/extract_course_inventory.mjs`: Extracted 1,236 individual slides across 17 6-up lecture PDFs (reading exact printed slide numbers beneath each frame) plus 87 scanned textbook pages (`Ch. 10`, `Ch. 14`, `Ch. 16`).
+  - `scripts/crop_key_slides.js`: Cropped 19 high-resolution individual professor slides into `public/slides/geog104-lec3/` (9 slides) and `public/slides/geog178-exam2/` (10 slides, including Spring 2026 pure image-only slides).
+- **GEOG 104 — Lecture Exam 3 (`src/data/geog104Lec3.ts`):**
+  - 8 sources (7 Part 3 lectures Nov 12 – Dec 8 + syllabus), 6 structured topics covering Ch. 11, 12, 14, 17 + Ch. 16 preview, 9 cropped slides, 7 mixed-format exam questions, and transparent notices for pending Dec 10 Coastal lecture & referenced videos.
+- **GEOG 178 — Exam 2 Makeup (`src/data/geog178Exam2.ts`, `src/data/geog178StudentQuestions.ts`):**
+  - 15 sources (syllabus, Assignments #19–#27 student questions, Ch. 10/14/16 scanned PDFs, 10 lectures Mar 24 – May 7), 10 topics across 5 units (incl. Ch. 19 from lectures and Unit 5 Spring 2026 current-events image slides), 18 concept-grouped student question records with verbatim wording & honest incomplete/ambiguous flags, 8 mixed-format exam questions, and explicit discrepancy notices (`Notes_Exam2_S2026.doc`, missing Ch. 19 text scan, April 21/23 presentation days, missing videos).
+- **8 Interactive Course Visual Labs (`src/components/CourseVisualLabs.tsx`):**
+  - Plate Boundaries, Logarithmic Earthquake Scale, Glacial Erosion/Deposition + Till vs. Outwash, 10% Trophic Pyramid, Biomagnification + Endocrine Receptor Mimic/Blocker, Normal Pacific vs. El Niño + 5 Gyres, Coral Bleaching + 4 Fishing Methods, and EROI/Net Energy + Rebound Effect Simulator.
+- **Multi-Course Hub, Workspace Views & 8.5×11" Note Sheet (`src/components/MultiCourseHomeView.tsx`, `src/components/CourseWorkspaceViews.tsx`):**
+  - Unified Study Home with photographic course cards, editable exam dates, adjustable daily budget (`60/90/120/150 min`), and Completed & Archived section for GEOG 104 Lab Exam 2.
+  - Publication-style `CourseLearnView` with cropped slides, interactive labs, Focus Mode, and pinnable PDF drawer.
+  - `CourseExamView` with Diagnostic + confidence ratings, Study Mode (2-tier hints + visual labs), Timed Exam Mode (hints/reveals locked), and GEOG 178 Student Questions Bank.
+  - `CourseFullReviewView` with Quiz Mode and printable two-column 8.5×11" GEOG 178 Note-Sheet Draft auto-prioritizing struggled/pinned topics.
+- **Permanent Documentation & Automated Verification:**
+  - Added `STUDYFORGE_MASTER.md`, `DESIGN_SYSTEM.md`, `LEARNING_PRINCIPLES.md`, `COURSE_INVENTORY.md`, `EXAM_COVERAGE.md`, `ROADMAP.md`, `CHANGELOG.md`, and `scripts/verify_studyforge.mjs`.
+
+### Preserved
+- 100% of **GEOG 104 Lab Exam 2** (`geog104-lab2`) remains intact in the Completed & Archived section with its own `localStorage['study-forge-geog104-v2']`, Köppen walkthrough, 12-class USDA Soil Textural Triangle, graded Labs 6–8 fixes, Practice Exam Forms P/A/B, and Full Exam Review.
+
+---
+
+## v1.5.0 — 2026-12-08 — Interactive Publication Learn It Redesign & Full Exam Review
+- Git checkpoint `99872d9` (`checkpoint-pre-multicourse-expansion`).
+- Redesigned `LearnItView` into a calm, distraction-free interactive publication with Focus Mode, pinnable/resizable PDF drawer, and interactive Köppen Guided Walkthrough (`KoppenGuidedWalkthrough.tsx`).
+- Added single-button Full Exam Review (`ExamReviewSheetView.tsx`) and 5-layer Study Mode feedback (`LayeredExplanationPanel.tsx`).
+
+## v1.0.0 — 2026-12-07 — Initial StudyForge GEOG 104 Lab Exam 2 Release
+- Git checkpoint `e9ff513` (`checkpoint-pre-learning-upgrade`).
+- Built initial Vite + React + TypeScript PWA with warm stone light theme, true neutral charcoal dark theme, 10 lab visual charts, graded Labs 6–8 error drills, and Forms P/A/B practice exams.
