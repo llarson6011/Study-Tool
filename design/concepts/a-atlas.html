@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyForge · Concept A · Atlas</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* VOICE: a field atlas — quiet, confident, photographic.
+   IDEA: StoryMaps "sidecar": the narrative scrolls, the visual stays and changes state.
+   PICTURE: full-bleed landscape → sticky stage that becomes diagrams, slides and interactives.
+   TYPE: Newsreader for titles, Public Sans for reading and UI, Plex Mono for citations only.
+   LAYOUT: 40/60 narrative/stage on desktop; stage stacks above text under 980px. */
+
+/* ── Top bar: transparent on photos, slim and hiding while reading ── */
+.bar{position:fixed;inset:0 0 auto 0;z-index:50;height:56px;display:flex;align-items:center;gap:20px;padding:0 28px;color:#f1eee6;transition:transform .45s var(--ease),background .3s,color .3s}
+.bar.solid{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);color:var(--ink);border-bottom:1px solid var(--line)}
+.bar.hide{transform:translateY(-100%)}
+.mark{font:600 15px/1 var(--sans);letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.mark i{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block}
+.crumb{font:500 14px/1 var(--sans);opacity:.78;display:flex;gap:8px;align-items:center}
+.crumb button{opacity:.9}.crumb button:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.ribbon[hidden]{display:none}.ribbon{margin-left:auto;display:flex;align-items:center;gap:6px}
+.ribbon button{width:22px;height:22px;display:grid;place-items:center;border-radius:50%}
+.ribbon button::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.35;transition:all .3s}
+.ribbon button.done::before{opacity:.8}
+.ribbon button[aria-current=true]::before{width:9px;height:9px;opacity:1;background:var(--accent)}
+.ribbon button:hover::before{opacity:1}
+.ribbon .tip{position:absolute;top:52px;transform:translateX(-40%);background:var(--bg-3);color:var(--ink);font:500 13px/1.3 var(--sans);padding:8px 12px;border-radius:8px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.tools{display:flex;gap:4px}
+.tools button{height:34px;padding:0 12px;border-radius:999px;font:500 13.5px/1 var(--sans);display:flex;align-items:center;gap:7px;opacity:.85}
+.tools button:hover{opacity:1;background:rgba(127,127,127,.14)}
+.progress{position:fixed;left:0;top:0;height:2px;background:var(--accent);z-index:60;width:0;transition:width .1s linear}
+
+/* ── Screens ── */
+.screen{display:none}.screen.on{display:block;animation:in .6s var(--ease)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── Course overview ── */
+.cover{position:relative;height:100vh;min-height:640px;color:#f4f1e9;overflow:hidden}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);animation:drift 30s ease-out forwards}
+@keyframes drift{to{transform:scale(1)}}
+.cover::after{content:"";position:absolute;inset:0;background:var(--scrim)}
+.cover .in{position:absolute;inset:auto 0 0 0;z-index:2;padding:0 max(5vw,28px) 64px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:end}
+.kicker{font:500 14px/1.4 var(--sans);opacity:.82;margin:0 0 14px}
+.cover h1{font:400 clamp(48px,6.2vw,96px)/.98 var(--serif);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.cover h1 em{font-style:italic;font-weight:300}
+.today{border-left:1px solid rgba(255,255,255,.28);padding-left:28px}
+.today p{margin:0 0 12px;font-size:16px;opacity:.86;max-width:40ch}
+.today ol{list-style:none;margin:0 0 22px;padding:0;font-size:15px}
+.today li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.today li span:last-child{opacity:.7;font-variant-numeric:tabular-nums}
+.go{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border-radius:999px;background:#f1eee6;color:#121513;font:600 15px/1 var(--sans);transition:transform .2s var(--ease)}
+.go:hover{transform:translateX(3px)}
+.credit{position:absolute;right:16px;top:64px;z-index:2;font:400 11px/1.3 var(--sans);color:rgba(255,255,255,.6);max-width:280px;text-align:right}
+.credit a{color:inherit}
+
+.plates-h{display:flex;justify-content:space-between;align-items:baseline;padding:72px max(5vw,28px) 22px}
+.plates-h h2{font:400 34px/1.1 var(--serif);margin:0}
+.plates-h p{margin:0;color:var(--ink-3);font-size:14px}
+.plates{display:flex;height:min(66vh,620px);gap:3px;padding:0 max(5vw,28px)}
+.plate{position:relative;flex:1;overflow:hidden;border-radius:4px;color:#f4f1e9;text-align:left;transition:flex .7s var(--ease)}
+.plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease),filter .6s}
+.plate::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(8,10,9,.88))}
+.plate:hover,.plate:focus-visible,.plate.open{flex:2.7}
+.plate:hover img{transform:scale(1.03)}
+.plate .t{position:absolute;left:22px;right:22px;bottom:22px;z-index:2}
+.plate .u{font:500 12.5px/1.3 var(--sans);opacity:.75;margin-bottom:8px}
+.plate h3{font:400 19px/1.15 var(--serif);margin:0 0 6px;max-width:22ch;transition:font-size .5s var(--ease)}.plate .u{display:none}.plate.open h3,.plate:hover h3{font-size:28px}.plate.open .u,.plate:hover .u{display:block}
+.plate .more{max-height:0;opacity:0;overflow:hidden;transition:all .6s var(--ease);font-size:14.5px;line-height:1.5;max-width:46ch}
+.plate:hover .more,.plate:focus-visible .more,.plate.open .more{max-height:160px;opacity:.88;margin-top:10px}
+.state{display:inline-flex;align-items:center;gap:7px;font:500 13px/1 var(--sans);margin-top:10px}
+.state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.state.done{color:#bfe0b8}.state.miss{color:#f0c98a}.state.new{color:rgba(255,255,255,.6)}.state.here{color:#fff}
+.sample{padding:14px max(5vw,28px) 0;color:var(--ink-4);font-size:12.5px}
+.archive{margin:56px max(5vw,28px) 96px;padding-top:22px;border-top:1px solid var(--line);display:flex;gap:28px;align-items:baseline;color:var(--ink-3);font-size:15px}
+.archive b{color:var(--ink-2);font-weight:500}
+.archive button{color:var(--ink-2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--ink-4)}
+
+/* ── Lesson ── */
+.lhero{position:relative;height:92vh;min-height:600px;color:#f4f1e9;overflow:hidden}
+.lhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lhero::after{content:"";position:absolute;inset:0;background:var(--scrim)}
+.lhero .in{position:absolute;left:max(5vw,28px);right:max(5vw,28px);bottom:56px;z-index:2;max-width:980px}
+.lhero h1{font:400 clamp(44px,5.4vw,84px)/1 var(--serif);margin:0 0 18px;letter-spacing:-.02em;text-wrap:balance}
+.lhero .sub{font-size:19px;line-height:1.5;opacity:.88;max-width:58ch;margin:0}
+.lhero .meta{display:flex;gap:22px;margin-top:22px;font-size:14px;opacity:.75}
+.cue{position:absolute;bottom:22px;left:50%;z-index:2;color:#fff;opacity:.6;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+
+.side{display:grid;grid-template-columns:minmax(380px,40%) minmax(0,1fr);position:relative}
+.story{padding:0 clamp(28px,4vw,72px) 30vh max(5vw,28px)}
+.step{min-height:88vh;display:flex;flex-direction:column;justify-content:center;max-width:520px;opacity:.28;transition:opacity .5s var(--ease)}
+.step.active{opacity:1}
+.step .n{font:500 13px/1 var(--sans);color:var(--accent);margin-bottom:14px}
+.step h2{font:400 34px/1.12 var(--serif);margin:0 0 16px;letter-spacing:-.01em;text-wrap:balance}
+.step p{margin:0 0 14px;color:var(--ink-2)}
+.step p strong{color:var(--ink);font-weight:600}
+.term{color:var(--ink);border-bottom:1px solid var(--accent);cursor:help}
+.step .hint{font-size:14.5px;color:var(--accent-ink);display:flex;gap:8px;align-items:center;margin-top:6px}
+.deeper{margin-top:6px;border-top:1px solid var(--line);padding-top:12px}
+.deeper summary{cursor:pointer;color:var(--ink-3);font-size:14.5px;list-style:none;display:flex;gap:8px;align-items:center}
+.deeper summary::before{content:"+";font:400 18px/1 var(--sans);color:var(--accent)}
+.deeper[open] summary::before{content:"–"}
+.deeper p{font-size:15.5px;margin-top:10px}
+
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--bg-2)}
+.frame{position:absolute;inset:0;opacity:0;transition:opacity .8s var(--ease),transform .8s var(--ease);transform:scale(1.015);display:flex;flex-direction:column}
+.frame.on{opacity:1;transform:none;z-index:2}
+.frame figure{margin:0;flex:1;position:relative;display:grid;place-items:center;padding:72px 36px 8px}
+.frame figure svg{width:100%;height:100%;max-height:calc(100vh - 190px);overflow:visible}
+.frame .cap{padding:0 48px 76px;display:flex;justify-content:space-between;gap:24px;align-items:flex-end;color:var(--ink-3);font-size:14px;line-height:1.45}
+.frame .cap p{margin:0;max-width:62ch}
+.ctrl{display:flex;align-items:center;gap:16px;padding:0 48px 16px}
+.ctrl label{font:500 13.5px/1 var(--sans);color:var(--ink-2);white-space:nowrap}
+.ctrl output{font:500 13.5px/1 var(--sans);color:var(--accent-ink);min-width:150px}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:28px;background:transparent;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--p,0%),var(--bg-4) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ink);margin-top:-8.5px;box-shadow:0 0 0 6px var(--accent-soft);transition:box-shadow .2s}
+input[type=range]:active::-webkit-slider-thumb{box-shadow:0 0 0 10px var(--accent-soft)}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--bg-3)}
+.seg button{padding:7px 14px;border-radius:999px;font:500 13.5px/1 var(--sans);color:var(--ink-2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.photo{position:absolute;inset:0}
+.photo img{width:100%;height:100%;object-fit:cover}
+.slide-wrap{display:grid;place-items:center;height:100%;padding:90px 56px 20px}
+.slide-wrap img{max-height:68vh;border-radius:3px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.pill{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line-2);font:500 13px/1 var(--sans);color:var(--ink-2);white-space:nowrap}
+.pill:hover{border-color:var(--accent);color:var(--ink)}
+.hot{cursor:pointer}
+.hot .lbl{font:500 15px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--bg-2);stroke-width:5px;opacity:.85;transition:opacity .3s}
+.hot:hover .lbl,.hot.sel .lbl{opacity:1;fill:var(--accent-ink)}
+.hot .zone{fill:transparent;stroke:transparent;transition:all .3s}
+.hot:hover .zone,.hot.sel .zone{fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:4 4}
+.defn{min-height:96px}
+.defn h4{font:600 16px/1.3 var(--sans);margin:0 0 4px;color:var(--ink)}
+.defn p{margin:0;font-size:15.5px}
+
+/* Inline check — no box; a rule on the left only */
+.check{border-left:2px solid var(--accent);padding:4px 0 4px 22px;margin-top:8px}
+.check .q{font:500 19px/1.45 var(--sans);color:var(--ink);margin:0 0 14px}
+.opt{display:flex;gap:12px;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--line);color:var(--ink-2);font-size:16px;line-height:1.45;transition:color .2s}
+.opt:hover{color:var(--ink)}
+.opt .k{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font:500 12px/1 var(--sans);color:var(--ink-3)}
+.opt.right{color:var(--ok)}.opt.right .k{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.opt.wrong{color:var(--err)}.opt.wrong .k{border-color:var(--err);color:var(--err)}
+.fb{margin-top:14px;font-size:15.5px;color:var(--ink-2);display:none}
+.fb.on{display:block;animation:in .5s var(--ease)}
+.fb b{color:var(--ink)}
+.after{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--bg);font:600 14px/1 var(--sans)}
+.btn.ghost{background:transparent;color:var(--ink-2);border:1px solid var(--line-2)}
+
+/* Next-concept bridge */
+.bridge{position:relative;height:70vh;overflow:hidden;color:#f4f1e9;display:flex;align-items:flex-end;cursor:pointer}
+.bridge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.8) brightness(.7);transition:filter .8s var(--ease),transform 1.2s var(--ease)}
+.bridge:hover img{filter:none;transform:scale(1.02)}
+.bridge .in{position:relative;z-index:2;padding:0 max(5vw,28px) 56px}
+.bridge .k{font:500 14px var(--sans);opacity:.8}
+.bridge h2{font:400 clamp(36px,4vw,60px)/1.02 var(--serif);margin:10px 0 0;max-width:22ch}
+
+/* Source sheet — slides over the stage, never over the reading column */
+.sheet{position:fixed;top:0;right:0;height:100vh;width:60%;z-index:70;background:var(--bg-2);border-left:1px solid var(--line);transform:translateX(102%);transition:transform .55s var(--ease),width .45s var(--ease);display:flex;flex-direction:column;box-shadow:-30px 0 60px rgba(0,0,0,.25)}
+.sheet.on{transform:none}
+.sheet.wide{width:100%}
+.sheet header{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.sheet header h3{font:600 15px/1.3 var(--sans);margin:0;flex:1}
+.sheet header small{display:block;font:400 13px var(--sans);color:var(--ink-3)}
+.sheet .body{flex:1;overflow:auto;display:grid;place-items:center;padding:28px;background:var(--bg-3)}
+.sheet .body img{max-height:100%;box-shadow:0 16px 50px rgba(0,0,0,.3)}
+.sheet footer{padding:12px 22px;font-size:13.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:12px}
+.icon{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--ink-2)}
+.icon:hover{background:var(--bg-3);color:var(--ink)}
+
+/* ── Practice (Atlas) ── */
+.prac{display:grid;grid-template-columns:minmax(400px,40%) minmax(0,1fr);min-height:100vh}
+.prac .story{padding-top:120px;padding-bottom:80px}
+.prac .stage{background:var(--bg-2)}
+.prac .head{font:500 13.5px/1.4 var(--sans);color:var(--ink-3);display:flex;gap:14px;margin-bottom:28px}
+.prac h2{font:400 30px/1.2 var(--serif);margin:0 0 20px;max-width:24ch}
+.basis{font:500 12.5px/1.4 var(--sans);color:var(--ink-3);margin-top:16px}
+.outline{fill:none;stroke:#f0c98a;stroke-width:3;stroke-dasharray:1400;stroke-dashoffset:1400;transition:stroke-dashoffset 1.6s var(--ease)}
+.outline.on{stroke-dashoffset:0}
+.ann{font:600 15px var(--sans);fill:#f8e3bb;paint-order:stroke;stroke:rgba(0,0,0,.55);stroke-width:4px;opacity:0;transition:opacity .6s .9s}
+.ann.on{opacity:1}
+
+@media (max-width:980px){
+  .cover .in{grid-template-columns:1fr}
+  .today{border:0;padding:0}
+  .plates{flex-direction:column;height:auto}.plate{min-height:150px}
+  .side,.prac{grid-template-columns:1fr}
+  .stage{position:sticky;top:0;height:56vh;z-index:3}
+  .frame figure{padding:56px 16px 8px}.frame .cap,.ctrl{padding-left:16px;padding-right:16px}
+  .step{min-height:70vh}
+  .ribbon{display:none}
+  .sheet{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+
+<header class="bar" id="bar">
+  <button class="mark" data-go="overview"><i></i>StudyForge</button>
+  <div class="crumb" id="crumb"><button data-go="overview">GEOG 104 · Lecture Exam 3</button></div>
+  <nav class="ribbon" id="ribbon" aria-label="Concepts in this exam" hidden></nav>
+  <div class="tools">
+    <button id="srcBtn" title="Original sources (S)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h6"/></svg>Sources</button>
+    <button id="themeBtn" title="Theme (T)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+  </div>
+</header>
+
+<!-- ═════════ OVERVIEW ═════════ -->
+<main class="screen on" id="overview">
+  <section class="cover">
+    <img src="photos/goosenecks-panorama.jpg" alt="Entrenched meanders of the San Juan River at Goosenecks State Park, Utah">
+    <p class="credit">San Juan River, Goosenecks State Park · Christian David, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></p>
+    <div class="in">
+      <div>
+        <p class="kicker">GEOG 104 · Physical Geography · Dr. H. Jol</p>
+        <h1>Lecture Exam 3,<br><em>seven days out.</em></h1>
+      </div>
+      <div class="today">
+        <p>The exam is Monday, December 15. Today’s 90 minutes picks up where you stopped and closes the gap the diagnostic found.</p>
+        <ol>
+          <li><span>Continue · Glacier formation &amp; erosion</span><span>16 min</span></li>
+          <li><span>Revisit · Logarithmic magnitude</span><span>12 min</span></li>
+          <li><span>GEOG 178 · Gyres, upwelling &amp; El Niño</span><span>18 min</span></li>
+        </ol>
+        <button class="go" data-go="lesson">Continue with glaciers <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="plates-h"><h2>Six concepts to the exam</h2><p>Hover a plate to open it · ← → to move</p></div>
+  <div class="plates" id="plates"></div>
+  <p class="sample">Progress on these plates is example state for this preview. The real app shows only what you have actually completed.</p>
+  <div class="archive"><b>Completed</b><span>GEOG 104 · Lab Exam 2 (Labs 5–9) — your notes, attempts and missed items are kept.</span><button>Open archive</button></div>
+</main>
+
+<!-- ═════════ LESSON ═════════ -->
+<main class="screen" id="lesson">
+  <section class="lhero">
+    <img src="photos/gorner-glacier.jpg" alt="Gorner Glacier in the Swiss Alps flowing through a U-shaped valley, with dark medial moraines on the ice" style="object-position:center 60%">
+    <p class="credit">Gorner Glacier, Switzerland · ESA, <a href="https://creativecommons.org/licenses/by-sa/3.0/igo/">CC BY-SA 3.0 IGO</a></p>
+    <div class="in">
+      <p class="kicker">Unit 4 · Glacial processes · Ch. 17 · Dec 3 &amp; Dec 8 lectures · 16 min</p>
+      <h1>A river carves a notch. A glacier carves the whole valley.</h1>
+      <p class="sub">Glacier formation, dynamics and erosional landforms: how snow becomes moving ice, why a retreating glacier still flows downhill, and how to read cirques, arêtes, horns and hanging valleys on Dr. Jol’s slides.</p>
+    </div>
+    <span class="cue" aria-hidden="true">↓</span>
+  </section>
+
+  <div class="side">
+    <div class="story" id="story">
+      <article class="step" data-frame="f-budget">
+        <div class="n">Snow → firn → ice</div>
+        <h2>A glacier is a budget, not a direction.</h2>
+        <p>Above the <span class="term" title="Equilibrium line: where yearly gain equals yearly loss.">equilibrium line</span>, more snow survives each summer than melts: the <strong>zone of accumulation</strong>. Below it, melting and calving win: the <strong>zone of ablation</strong>.</p>
+        <p>Buried snow that survives a summer becomes <strong>firn</strong>; deeper burial squeezes out the air until it is dense blue <strong>glacial ice</strong> that flows plastically downhill under its own weight.</p>
+        <p class="hint">↗ Change the budget on the right. Watch which way the ice moves.</p>
+      </article>
+      <article class="step" data-frame="f-budget">
+        <div class="n">The misconception that costs points</div>
+        <h2>Retreat doesn’t mean the ice flows backward.</h2>
+        <p>Even while the <strong>terminus</strong> retreats, ice inside the glacier keeps flowing downhill. Retreat only means ablation at the snout is faster than the ice being delivered to it, like walking forward on a treadmill that runs backward faster than you walk.</p>
+        <details class="deeper"><summary>Glacier National Park, then and now</summary><p>The park had about 150 glaciers a century ago and about 25 today (Dec 3 · Slide 107). <button class="cite" data-src="dec03">Dec 3 · Slide 107</button></p></details>
+      </article>
+      <article class="step" data-frame="f-slide">
+        <div class="n">From the lecture</div>
+        <h2>Tributary glaciers merge like rivers.</h2>
+        <p>Dr. Jol’s aerial photograph of Alaska shows converging valley glaciers. The dark ribbons running down the ice are debris carried from the ridges between them.</p>
+        <p>This is an <strong>alpine</strong> (valley) glacier. The other class is the <strong>continental</strong> ice sheet: Greenland and Antarctica.</p>
+        <p><button class="cite" data-src="dec03">Dec 3 · Slide 51 · PDF p. 7</button></p>
+      </article>
+      <article class="step" data-frame="f-valley">
+        <div class="n">Erosion</div>
+        <h2>Two tools: abrasion and plucking.</h2>
+        <p><strong>Abrasion</strong>: rock-studded ice sandpapers the bedrock, leaving parallel scratches (<em>striae</em>), polish, and fine <em>rock flour</em> that turns meltwater lakes milky turquoise.</p>
+        <p><strong>Plucking</strong>: ice freezes onto fractured bedrock and rips blocks away.</p>
+        <p>Together they widen and deepen a river’s V into a broad <strong>U-shaped trough</strong>.</p>
+        <p class="hint">↗ Drag time forward on the cross-section.</p>
+        <p><button class="cite" data-src="dec08">Dec 8 · Slide 25 · PDF p. 3</button></p>
+      </article>
+      <article class="step" data-frame="f-land">
+        <div class="n">Read the landscape</div>
+        <h2>Every alpine landform is a cirque, or what’s left between cirques.</h2>
+        <p>Click a feature on the right. On visual-ID questions, match the geometry: bowl, lake in the bowl, knife-edge ridge, pyramid peak, perched side valley.</p>
+        <div class="defn" id="defn"><h4>Cirque</h4><p>Amphitheater-shaped bowl carved at the head of an alpine glacier.</p></div>
+      </article>
+      <article class="step" data-frame="f-valley" data-mode="check">
+        <div class="n">Check yourself · optional</div>
+        <div class="check" id="chk1">
+          <p class="q">What are the two primary processes of glacial erosion on Dr. Jol’s Dec 8 Slide 25?</p>
+        </div>
+      </article>
+    </div>
+
+    <aside class="stage" id="stage" aria-live="polite">
+      <!-- budget -->
+      <div class="frame" id="f-budget">
+        <figure><svg viewBox="0 0 900 520" id="svgBudget" role="img" aria-label="Glacier long profile with accumulation and ablation zones"></svg></figure>
+        <div class="ctrl">
+          <label for="bud">Yearly budget</label>
+          <input type="range" id="bud" min="-100" max="100" value="-40">
+          <output id="budOut"></output>
+        </div>
+        <div class="cap"><p>Ice flow arrows always point downhill. Only the position of the terminus responds to the budget.</p><button class="pill" data-src="dec03">Dec 3 · Slide 37</button></div>
+      </div>
+      <!-- slide -->
+      <div class="frame" id="f-slide">
+        <div class="slide-wrap"><img src="slides/geog104-lec3/dec03-p7-s51-alpine.jpg" alt="Dec 3 lecture slide 51: aerial photograph of alpine glaciers in Alaska"></div>
+        <div class="cap"><p><b style="color:var(--ink-2);font-weight:500">Observed:</b> aerial photograph of converging alpine valley glaciers with dark, ribbon-like bands flowing between steep ridges.</p><button class="pill" data-src="dec03">Open in lecture PDF</button></div>
+      </div>
+      <!-- valley -->
+      <div class="frame" id="f-valley">
+        <figure><svg viewBox="0 0 900 520" id="svgValley" role="img" aria-label="Valley cross-section changing from V-shaped to U-shaped"></svg></figure>
+        <div class="ctrl">
+          <label for="t">Time</label>
+          <input type="range" id="t" min="0" max="100" value="0">
+          <output id="tOut"></output>
+        </div>
+        <div class="cap"><p>Schematic cross-section. Shapes are idealized; real troughs are often asymmetric.</p><button class="pill" data-src="dec08">Dec 8 · Slide 25</button></div>
+      </div>
+      <!-- landforms -->
+      <div class="frame" id="f-land">
+        <figure><svg viewBox="0 0 900 520" id="svgLand" role="img" aria-label="Alpine landscape with selectable landforms"></svg></figure>
+        <div class="cap"><p>Illustration. Compare with Upper Thornton Lake cirque, Dec 8 · Slide 58.</p><button class="pill" data-src="dec08b">Dec 8 · Slide 58</button></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="bridge" data-go="practice">
+    <img src="slides/geog104-lec3/dec08-p14-s91-till-drift.jpg" alt="" style="object-position:center 40%">
+    <div class="in"><div class="k">Next concept · 14 min · or practise this one first ↓</div><h2>Till, drift, moraines and the Driftless Area</h2></div>
+  </div>
+</main>
+
+<!-- ═════════ PRACTICE ═════════ -->
+<main class="screen" id="practice">
+  <div class="prac">
+    <div class="story">
+      <div class="head"><span>Practice · Study mode</span><span>Question 4 of 7</span><span>Visual identification</span></div>
+      <h2>In this lecture photograph, what is the bowl-shaped basin, and what is the lake inside it called?</h2>
+      <div class="check" id="chk2" style="border-left-color:var(--line-2)"></div>
+      <p class="basis">Answer basis: course slides · Dec 8 · Slides 53–58 (PDF p. 8)</p>
+    </div>
+    <aside class="stage" style="position:sticky">
+      <div class="frame on">
+        <figure style="padding:90px 48px 20px">
+          <svg viewBox="76 24 498 350" style="max-height:72vh;overflow:hidden">
+            <image href="slides/geog104-lec3/dec08-p8-s58-cirque.jpg" width="666" height="504"/>
+            <path class="outline" id="bowl" d="M95 380 C 120 170, 210 70, 330 66 C 450 62, 540 170, 565 380"/>
+            <ellipse class="outline" id="tarnO" cx="372" cy="262" rx="74" ry="17"/>
+            <text class="ann" id="annB" x="330" y="52" text-anchor="middle">cirque: the bowl</text>
+            <text class="ann" id="annT" x="372" y="312" text-anchor="middle">tarn: the lake in the bowl</text>
+          </svg>
+        </figure>
+        <div class="cap"><p>Dec 8 · Slide 58 · Upper Thornton Lake, Washington. Cropped so the slide’s own caption doesn’t give the answer away.</p><button class="pill" data-src="dec08b">Open slide in PDF</button></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- Source sheet -->
+<aside class="sheet" id="sheet" aria-label="Original source">
+  <header>
+    <h3 id="shTitle">Dec 3 lecture<small id="shSub">Slide 51 · PDF page 7</small></h3>
+    <button class="icon" id="shWide" title="Full width"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg></button>
+    <button class="icon" id="shClose" title="Close (Esc)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="body"><img id="shImg" src="" alt=""></div>
+  <footer><span id="shFoot"></span><span>Your reading position is kept · Esc to return</span></footer>
+</aside>
+
+<nav class="proto" aria-label="Prototype states">
+  <b>Concept A · Atlas</b>
+  <button data-go="overview" aria-current="true">Course</button>
+  <button data-go="lesson">Lesson</button>
+  <button data-go="practice">Practice</button>
+  <a href="index.html">All concepts</a>
+</nav>
+
+<script src="a-atlas.js"></script>
+</body>
+</html>
