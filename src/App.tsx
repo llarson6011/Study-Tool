@@ -12,7 +12,6 @@ import { LearnItView } from './components/LearnItView';
 import { PracticeExamView } from './components/PracticeExamView';
 import { MissedBucketView } from './components/MissedBucketView';
 import { SourcesView } from './components/SourcesView';
-import { MultiCourseHomeView } from './components/MultiCourseHomeView';
 import {
   CourseExamView,
   CourseFullReviewView,
@@ -21,6 +20,7 @@ import {
 } from './components/CourseWorkspaceViews';
 import { getTopicById } from './data/topics';
 import { ForgeLearnView } from './components/forge/ForgeLearnView';
+import { ForgeHomeView } from './components/forge/ForgeHomeView';
 
 const THEME_STORAGE_KEY = 'study-forge-theme-v2';
 
@@ -233,7 +233,9 @@ export const App: React.FC = () => {
                       ['geog104-lec3', 'GEOG 104 · Lecture Exam 3', 'Physical geography · Dec 15'],
                       ['geog178-exam2', 'GEOG 178 · Exam 2 makeup', 'Conservation of the environment'],
                       ['geog104-lab2', 'GEOG 104 · Lab Exam 2', 'Completed · archived'],
-                    ] as [WorkspaceId, string, string][]).map(([id, name, sub]) => (
+                    ] as [WorkspaceId, string, string][])
+                      .filter(([id]) => id !== 'geog104-lab2' || isArchivedLab2 || mcState.labExam2Reactivated)
+                      .map(([id, name, sub]) => (
                       <button
                         key={id}
                         type="button"
@@ -301,12 +303,12 @@ export const App: React.FC = () => {
 
       {/* Main Column */}
       <div className="app-body">
-        <div className="main-area">
+        <div className={`main-area ${['exam', 'bucket', 'review', 'sources'].includes(state.activeTab) || isArchivedLab2 ? 'forge-page' : ''}`}>
           {/* ===================================================== */}
           {/* MULTI-COURSE ACTIVE HUB (DEFAULT HOME)                */}
           {/* ===================================================== */}
           {state.activeTab === 'home' && !isArchivedLab2 && (
-            <MultiCourseHomeView
+            <ForgeHomeView
               mcState={mcState}
               labExam2MissedCount={labExam2UnmasteredCount}
               onSelectWorkspaceAndTab={handleSelectWorkspaceAndTab}

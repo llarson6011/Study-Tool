@@ -2,6 +2,9 @@
 
 This document records the existing visual tokens, typography, layout structure, and CSS architecture of StudyForge (`src/styles.css`) so future UI refinement (including desktop publication tuning) remains cohesive and predictable.
 
+
+> **Dec 2026 update: Forge redesign.** The dark theme is now a subtly moss-tinted charcoal (`--bg #121513`, `--accent #a9c9a0`), and it is the default. The light theme is warm paper (`--bg #f5f3ec`, `--accent #1d5a4a`). The fonts are Newsreader (titles and questions), Public Sans (reading and UI) and IBM Plex Mono (numbers and citations), all self-hosted. Subject accents (`--ice`, `--sediment`, `--ocean`, `--magma`, `--energy`) are used only inside diagrams. The six-tab left rail has been replaced by one slim bar. Composition rules live in `src/design/forge.css`, and the direction and its rationale are in `design/DIRECTION.md`. Where the tables below differ from `src/styles.css`, the stylesheet wins.
+
 ---
 
 ## 1. Visual Language & Palette Tokens

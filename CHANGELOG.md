@@ -1,5 +1,26 @@
 # StudyForge Changelog
 
+## v2.1.0 — 2026-12-09 — Forge redesign (branch ui/redesign-learning-experience)
+
+### Changed
+- **New look.** Moss-charcoal dark is now the default, alongside a warm paper light theme. Newsreader, Public Sans and IBM Plex Mono are self-hosted.
+- **Navigation.** One slim contextual bar replaces the six-tab left rail and the mobile header.
+- **Learn It rebuilt** (`ForgeLearnView`):
+  - Each lesson opens on a photo or on its diagram.
+  - The interactive lab gets a wide band of its own.
+  - The explanation reads as an essay with a source margin, and lecture slides are shown large.
+  - The check is optional, and there is a separate practice band.
+  - A next-concept plate leads on, and sources open in a sheet that can be pinned.
+- **Home rebuilt** (`ForgeHomeView`): a cover photo with today's real plan, then course plates listing their concepts.
+- **Other pages restyled.** Practice, Missed, Review, Sources and the Lab 2 archive have fewer boxes and editorial headings.
+
+### Added
+- 15 openly licensed photographs (`public/photos/CREDITS.json`).
+- Three design concepts (`design/concepts/`) and the decision record (`design/DIRECTION.md`).
+
+### Unchanged
+- Course data, hooks, storage keys, grading logic and the Lab 2 views.
+
 ## v2.0.0 — 2026-12-08 — Multi-Course Expansion (GEOG 104 Lec 3 + GEOG 178 Exam 2 + Archived Lab 2)
 
 ### Added
