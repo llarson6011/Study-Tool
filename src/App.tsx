@@ -1,20 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  Archive,
-  ArrowLeft,
-  BookOpen,
-  ClipboardCheck,
-  Download,
-  FileText,
-  FolderOpen,
-  Home,
-  Layers,
-  Moon,
-  PanelLeft,
-  Sun,
-  Target,
-  Upload,
-} from 'lucide-react';
+import { Archive, ChevronDown, Download, Moon, Sun } from 'lucide-react';
 import type { NavTab } from './types';
 import type { WorkspaceId } from './types/courses';
 import { useStudyState } from './hooks/useStudyState';
@@ -31,11 +16,11 @@ import { MultiCourseHomeView } from './components/MultiCourseHomeView';
 import {
   CourseExamView,
   CourseFullReviewView,
-  CourseLearnView,
   CourseMissedBucketView,
   CourseSourcesView,
 } from './components/CourseWorkspaceViews';
 import { getTopicById } from './data/topics';
+import { ForgeLearnView } from './components/forge/ForgeLearnView';
 
 const THEME_STORAGE_KEY = 'study-forge-theme-v2';
 
@@ -87,7 +72,9 @@ export const App: React.FC = () => {
 
   const pwa = usePwaInstall();
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [courseMenuOpen, setCourseMenuOpen] = useState(false);
+  const [barHidden, setBarHidden] = useState(false);
+  const [barOverPhoto, setBarOverPhoto] = useState(false);
   const [learnFocusMode, setLearnFocusMode] = useState(false);
   const [selectedCourseTopic, setSelectedCourseTopic] = useState<Record<'geog104-lec3' | 'geog178-exam2', string>>({
     'geog104-lec3': ACTIVE_WORKSPACES['geog104-lec3'].topics[0].id,
@@ -98,9 +85,9 @@ export const App: React.FC = () => {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     try {
       const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      return saved === 'dark' ? 'dark' : 'light';
+      return saved === 'light' ? 'light' : 'dark';
     } catch {
-      return 'light';
+      return 'dark';
     }
   });
 
@@ -108,7 +95,7 @@ export const App: React.FC = () => {
     document.documentElement.dataset.theme = theme;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'light' ? '#f8f8f5' : '#161719');
+      metaTheme.setAttribute('content', theme === 'light' ? '#f5f3ec' : '#121513');
     }
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -146,9 +133,6 @@ export const App: React.FC = () => {
       }).length
     : 0;
   const navMissedCount = isArchivedLab2 ? labExam2UnmasteredCount : activeCourseGapCount;
-
-  // Auto-compact sidebar on Learn It so the publication & PDF drawer get maximum room
-  const isCompactSidebar = sidebarCollapsed || state.activeTab === 'learn';
 
   const handleOpenLab2Topic = (topicId: string) => {
     selectTopic(topicId);
@@ -200,356 +184,123 @@ export const App: React.FC = () => {
       ? `${activeMeta.courseCode} · ${activeMeta.id === 'geog104-lec3' ? 'Lec 3' : 'Exam 2'}`
       : 'Study Forge';
 
-  const topbarBreadcrumb = state.activeTab === 'home' && !isArchivedLab2
-    ? 'Study Forge / Active Exams (GEOG 104 · GEOG 178)'
-    : isArchivedLab2
-      ? 'GEOG 104 / Lab Exam 2 (Archived)'
-      : `${activeMeta!.courseCode} / ${activeMeta!.examTitle}`;
-
-  const topbarSourcesCount = isArchivedLab2 ? allSources.length : activeMeta!.sources.length;
+  // Hide the bar while reading downward; show it again on any upward scroll.
+  // Over a full-bleed photo (top of Learn) the bar turns transparent.
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y > 160 && y > last + 4) setBarHidden(true);
+      else if (y < last - 4 || y <= 160) setBarHidden(false);
+      setBarOverPhoto(document.body.dataset.photoTop === '1' && y < window.innerHeight * 0.55);
+      last = y;
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [state.activeTab, mcState.activeWorkspaceId]);
 
   return (
-    <div className={`app-layout ${isDistractionFree ? 'distraction-free' : ''}`}>
-      {/* Desktop Left Rail */}
+    <div className={`app-layout forge ${isDistractionFree ? 'distraction-free' : ''} ${barHidden ? 'bar-hidden' : ''} ${barOverPhoto && !isDistractionFree ? 'over-photo' : ''}`}>
+      {/* Forge bar: one slim contextual bar replaces the six-tab left rail (Dec 2026 redesign) */}
       {!isDistractionFree && (
-        <aside className={`sidebar ${isCompactSidebar ? 'compact' : ''}`} aria-label="Study Forge navigation">
-          <div className="sidebar-header">
-            <button
-              type="button"
-              className="brand-btn"
-              onClick={handleGoActiveHub}
-              aria-label="Study Forge Active Exams Home"
-              title="Study Forge — All Active Exams"
-            >
-              <span className="brand-monogram" aria-hidden="true">✦</span>
-              {!isCompactSidebar && (
-                <span className="brand-meta">
-                  <span className="brand-name">Study Forge</span>
-                  <span className="brand-sub">{currentCourseLabel}</span>
-                </span>
-              )}
+        <header
+          className="forge-bar no-print"
+          aria-label="Study Forge navigation"
+        >
+          <div className="forge-bar-left">
+            <button type="button" className="forge-brand" onClick={handleGoActiveHub} title="Study Forge home">
+              <span className="forge-mark" aria-hidden="true">✦</span>
+              <span className="forge-brand-name">Study Forge</span>
             </button>
-
-            {!isCompactSidebar && (
+            <div className="forge-course">
               <button
                 type="button"
-                className="btn-ghost"
-                style={{ padding: 5 }}
-                onClick={() => setSidebarCollapsed((c) => !c)}
-                aria-label="Collapse sidebar"
-                title="Collapse sidebar"
+                className="forge-course-btn"
+                aria-haspopup="menu"
+                aria-expanded={courseMenuOpen}
+                onClick={() => setCourseMenuOpen((o) => !o)}
               >
-                <PanelLeft size={15} />
+                <span className={`forge-dot ${isArchivedLab2 ? 'archived' : ''}`} aria-hidden="true" />
+                {currentCourseLabel}
+                <ChevronDown size={14} />
               </button>
-            )}
-          </div>
-
-          <nav className="sidebar-nav" aria-label="Primary navigation">
-            {/* Workspace Switcher */}
-            {!isCompactSidebar && <div className="sidebar-section-label">Active Exams</div>}
-            <div className="sidebar-ws-switcher" role="group" aria-label="Switch course workspace">
-              <button
-                type="button"
-                className={`sidebar-ws-btn ${activeWsId === 'geog104-lec3' ? 'active' : ''}`}
-                onClick={() => handleSidebarWorkspaceClick('geog104-lec3')}
-                title="GEOG 104 — Lecture Exam 3 (Dec 15)"
-              >
-                <span className="mono ws-code">104</span>
-                {!isCompactSidebar && (
-                  <span className="ws-text">
-                    <strong>GEOG 104</strong>
-                    <span>Lec Exam 3 · Dec 15</span>
-                  </span>
-                )}
-              </button>
-
-              <button
-                type="button"
-                className={`sidebar-ws-btn ${activeWsId === 'geog178-exam2' ? 'active' : ''}`}
-                onClick={() => handleSidebarWorkspaceClick('geog178-exam2')}
-                title="GEOG 178 — Exam 2 Makeup"
-              >
-                <span className="mono ws-code">178</span>
-                {!isCompactSidebar && (
-                  <span className="ws-text">
-                    <strong>GEOG 178</strong>
-                    <span>Exam 2 Makeup</span>
-                  </span>
-                )}
-              </button>
-
-              {(isArchivedLab2 || mcState.labExam2Reactivated) && (
-                <button
-                  type="button"
-                  className={`sidebar-ws-btn archived ${isArchivedLab2 ? 'active' : ''}`}
-                  onClick={() => handleSidebarWorkspaceClick('geog104-lab2')}
-                  title="GEOG 104 — Lab Exam 2 (Completed & Archived)"
-                >
-                  <Archive size={13} />
-                  {!isCompactSidebar && (
-                    <span className="ws-text">
-                      <strong>GEOG 104 Lab 2</strong>
-                      <span>Completed Archive</span>
-                    </span>
-                  )}
-                </button>
+              {courseMenuOpen && (
+                <>
+                  <div className="forge-backdrop" onClick={() => setCourseMenuOpen(false)} />
+                  <div className="forge-menu" role="menu">
+                    {([
+                      ['geog104-lec3', 'GEOG 104 · Lecture Exam 3', 'Physical geography · Dec 15'],
+                      ['geog178-exam2', 'GEOG 178 · Exam 2 makeup', 'Conservation of the environment'],
+                      ['geog104-lab2', 'GEOG 104 · Lab Exam 2', 'Completed · archived'],
+                    ] as [WorkspaceId, string, string][]).map(([id, name, sub]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={activeWsId === id}
+                        className={`forge-menu-item ${activeWsId === id ? 'on' : ''}`}
+                        onClick={() => {
+                          handleSidebarWorkspaceClick(id);
+                          setCourseMenuOpen(false);
+                        }}
+                      >
+                        <strong>{name}</strong>
+                        <span>{sub}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
               )}
             </div>
+          </div>
 
-            {!isCompactSidebar && (
-              <div className="sidebar-section-label" style={{ marginTop: 14 }}>
-                {isArchivedLab2 ? 'Lab 2 Archive' : activeMeta!.courseCode}
-              </div>
-            )}
-
-            <button
-              type="button"
-              className={`sidebar-link ${state.activeTab === 'home' ? 'active' : ''}`}
-              onClick={handleGoActiveHub}
-              title="All Active Exams & Daily Plan"
-            >
-              <span className="sidebar-link-main">
-                <Home size={16} />
-                {!isCompactSidebar && <span>Study Home</span>}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`sidebar-link ${state.activeTab === 'review' ? 'active' : ''}`}
-              onClick={() => setActiveTab('review')}
-              title={activeMeta?.supportsNoteSheet ? 'Full Review & 8.5×11" Note Sheet' : 'Full Exam Review'}
-            >
-              <span className="sidebar-link-main">
-                <FileText size={16} />
-                {!isCompactSidebar && (
-                  <span>{activeMeta?.supportsNoteSheet ? 'Review & Notes' : 'Full Review'}</span>
-                )}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`sidebar-link ${state.activeTab === 'learn' ? 'active' : ''}`}
-              onClick={() => setActiveTab('learn')}
-              title="Learn It"
-            >
-              <span className="sidebar-link-main">
-                <BookOpen size={16} />
-                {!isCompactSidebar && <span>Learn It</span>}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`sidebar-link ${state.activeTab === 'exam' ? 'active' : ''}`}
-              onClick={() => {
-                setExamInitialSubTab('exam');
-                setActiveTab('exam');
-              }}
-              title="Practice Exam & Diagnostic"
-            >
-              <span className="sidebar-link-main">
-                <ClipboardCheck size={16} />
-                {!isCompactSidebar && <span>Practice Exam</span>}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className={`sidebar-link ${state.activeTab === 'bucket' ? 'active' : ''}`}
-              onClick={() => setActiveTab('bucket')}
-              title="Missed Bucket & Mastery"
-            >
-              <span className="sidebar-link-main">
-                <Target size={16} />
-                {!isCompactSidebar && <span>Missed Bucket</span>}
-              </span>
-              {navMissedCount > 0 && <span className="nav-count">{navMissedCount}</span>}
-            </button>
-
-            <button
-              type="button"
-              className={`sidebar-link ${state.activeTab === 'sources' ? 'active' : ''}`}
-              onClick={() => setActiveTab('sources')}
-              title="Sources"
-            >
-              <span className="sidebar-link-main">
-                <FolderOpen size={16} />
-                {!isCompactSidebar && <span>Sources</span>}
-              </span>
-            </button>
-
-            {isCompactSidebar && state.activeTab !== 'learn' && (
+          <nav className="forge-nav" aria-label="Course sections">
+            {([
+              ['learn', 'Learn'],
+              ['exam', 'Practice'],
+              ['bucket', 'Missed'],
+              ['review', activeMeta?.supportsNoteSheet ? 'Review & notes' : 'Review'],
+              ['sources', 'Sources'],
+            ] as [NavTab, string][]).map(([tab, label]) => (
               <button
+                key={tab}
                 type="button"
-                className="sidebar-link"
-                style={{ marginTop: 8 }}
-                onClick={() => setSidebarCollapsed(false)}
-                title="Expand sidebar"
-                aria-label="Expand sidebar"
-              >
-                <PanelLeft size={16} />
-              </button>
-            )}
-          </nav>
-
-          <div className="sidebar-footer">
-            <button
-              type="button"
-              className="rail-util-btn"
-              onClick={toggleTheme}
-              title={theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
-            >
-              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-              {!isCompactSidebar && <span>{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span>}
-            </button>
-
-            {!pwa.isInstalled && (
-              <button
-                type="button"
-                className="rail-util-btn"
+                className={`forge-nav-link ${state.activeTab === tab ? 'on' : ''}`}
+                aria-current={state.activeTab === tab ? 'page' : undefined}
                 onClick={() => {
-                  if (pwa.canDirectInstall) {
-                    void pwa.triggerInstall();
-                  } else {
-                    setActiveTab('sources');
-                  }
+                  if (tab === 'exam') setExamInitialSubTab('exam');
+                  setActiveTab(tab);
                 }}
-                title="Install Study Forge as an offline app"
               >
-                <Download size={15} />
-                {!isCompactSidebar && <span>Install app</span>}
+                {label}
+                {tab === 'bucket' && navMissedCount > 0 && <span className="forge-count">{navMissedCount}</span>}
+              </button>
+            ))}
+          </nav>
+
+          <div className="forge-bar-right">
+            {!pwa.isOnline && <span className="forge-offline">Offline</span>}
+            {!pwa.isInstalled && pwa.canDirectInstall && (
+              <button type="button" className="forge-icon-btn" onClick={() => void pwa.triggerInstall()} title="Install Study Forge">
+                <Download size={16} />
               </button>
             )}
+            <button
+              type="button"
+              className="forge-icon-btn"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </button>
           </div>
-        </aside>
-      )}
-
-      {/* Mobile Header (<=860px) */}
-      {!isDistractionFree && (
-        <header className="mobile-header">
-          <div className="mobile-header-top">
-            <button type="button" className="brand-btn" onClick={handleGoActiveHub} aria-label="Study Forge Home">
-              <span className="brand-monogram" style={{ width: 26, height: 26, fontSize: 13 }}>✦</span>
-              <span className="brand-name" style={{ fontSize: 16 }}>Study Forge</span>
-            </button>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <select
-                aria-label="Switch active exam workspace"
-                className="input-field mono"
-                style={{ padding: '4px 8px', fontSize: 11.5, width: 'auto' }}
-                value={activeWsId}
-                onChange={(e) => handleSidebarWorkspaceClick(e.target.value as WorkspaceId)}
-              >
-                <option value="geog104-lec3">GEOG 104 · Lec 3</option>
-                <option value="geog178-exam2">GEOG 178 · Exam 2</option>
-                <option value="geog104-lab2">GEOG 104 · Lab 2 (Archive)</option>
-              </select>
-              <button
-                type="button"
-                className="btn-ghost"
-                style={{ padding: 6 }}
-                onClick={toggleTheme}
-                aria-label="Toggle light or dark theme"
-              >
-                {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-              </button>
-            </div>
-          </div>
-
-          <nav className="mobile-nav-grid" aria-label="Mobile navigation">
-            <button
-              type="button"
-              className={`mobile-nav-btn ${state.activeTab === 'review' ? 'active' : ''}`}
-              onClick={() => setActiveTab('review')}
-            >
-              <FileText size={15} />
-              <span>Review</span>
-            </button>
-
-            <button
-              type="button"
-              className={`mobile-nav-btn ${state.activeTab === 'learn' ? 'active' : ''}`}
-              onClick={() => setActiveTab('learn')}
-            >
-              <BookOpen size={15} />
-              <span>Learn It</span>
-            </button>
-
-            <button
-              type="button"
-              className={`mobile-nav-btn ${state.activeTab === 'exam' ? 'active' : ''}`}
-              onClick={() => setActiveTab('exam')}
-            >
-              <ClipboardCheck size={15} />
-              <span>Practice</span>
-            </button>
-
-            <button
-              type="button"
-              className={`mobile-nav-btn ${state.activeTab === 'bucket' ? 'active' : ''}`}
-              onClick={() => setActiveTab('bucket')}
-            >
-              <Target size={15} />
-              <span>Bucket</span>
-              {navMissedCount > 0 && <span className="nav-count">{navMissedCount}</span>}
-            </button>
-
-            <button
-              type="button"
-              className={`mobile-nav-btn ${state.activeTab === 'sources' ? 'active' : ''}`}
-              onClick={() => setActiveTab('sources')}
-            >
-              <FolderOpen size={15} />
-              <span>Sources</span>
-            </button>
-          </nav>
         </header>
       )}
 
       {/* Main Column */}
       <div className="app-body">
-        {!isDistractionFree && (
-          <header className="course-topbar no-print">
-            <div className="course-topbar-left">
-              {(state.activeTab !== 'home' || isArchivedLab2) && (
-                <button type="button" className="pill-btn" onClick={handleGoActiveHub}>
-                  <ArrowLeft size={13} />
-                  {isArchivedLab2 ? 'Active Exams Home' : 'Study Home'}
-                </button>
-              )}
-              <span className="course-title-crumb">{topbarBreadcrumb}</span>
-            </div>
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {!pwa.isOnline && <span className="label-tag warn">Offline mode</span>}
-              {!isArchivedLab2 && state.activeTab !== 'home' && (
-                <button
-                  type="button"
-                  className="pill-btn"
-                  onClick={() =>
-                    setActiveWorkspace(activeWsId === 'geog104-lec3' ? 'geog178-exam2' : 'geog104-lec3')
-                  }
-                >
-                  <Layers size={13} />
-                  Switch to {activeWsId === 'geog104-lec3' ? 'GEOG 178' : 'GEOG 104'}
-                </button>
-              )}
-              {state.activeTab !== 'review' && (
-                <button type="button" className="pill-btn" onClick={() => setActiveTab('review')}>
-                  <FileText size={13} />
-                  {activeMeta?.supportsNoteSheet ? 'Review & Note Sheet' : 'Full Exam Review'}
-                </button>
-              )}
-              <button type="button" className="pill-btn" onClick={() => setActiveTab('sources')}>
-                <Upload size={13} />
-                Sources ({topbarSourcesCount})
-              </button>
-            </div>
-          </header>
-        )}
-
         <div className="main-area">
           {/* ===================================================== */}
           {/* MULTI-COURSE ACTIVE HUB (DEFAULT HOME)                */}
@@ -569,7 +320,7 @@ export const App: React.FC = () => {
           {/* ACTIVE WORKSPACES: GEOG 104 LEC 3 & GEOG 178 EXAM 2   */}
           {/* ===================================================== */}
           {!isArchivedLab2 && activeMeta && activeProgress && state.activeTab === 'learn' && (
-            <CourseLearnView
+            <ForgeLearnView
               meta={activeMeta}
               progress={activeProgress}
               selectedTopicId={selectedCourseTopic[activeMeta.id]}

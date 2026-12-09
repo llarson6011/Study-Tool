@@ -1,7 +1,9 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { App } from './App';
+import './design/fonts.css';
 import './styles.css';
+import './design/forge.css';
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

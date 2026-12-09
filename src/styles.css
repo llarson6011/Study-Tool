@@ -1,103 +1,120 @@
 :root {
   color-scheme: light;
-  /* Study-Forge-Course-Home default: crisp warm editorial linen + deep botanical evergreen */
-  --bg: #f8f8f5;
-  --rail: #ffffff;
-  --sidebar-bg: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f2f3ef;
-  --surface-hover: #e9ece6;
-  --border: #e1e4dd;
-  --border-strong: #c8cfc4;
-  --line: #dfe3db;
-  --text: #172622;
-  --text-secondary: #485852;
-  --text-muted: #5d6e67;
+  /* Forge light: warm field-notebook paper + deep evergreen (Dec 2026 redesign) */
+  --bg: #f5f3ec;
+  --bg-2: #efece3;
+  --bg-3: #e6e2d6;
+  --rail: #f5f3ec;
+  --sidebar-bg: #f5f3ec;
+  --surface: #fbfaf6;
+  --surface-2: #efece3;
+  --surface-hover: #e6e2d6;
+  --border: rgba(40, 46, 38, 0.12);
+  --border-strong: rgba(40, 46, 38, 0.22);
+  --line: rgba(40, 46, 38, 0.12);
+  --text: #1d221e;
+  --text-secondary: #424a43;
+  --text-muted: #687068;
 
-  /* Single disciplined botanical evergreen accent */
-  --accent: #174b3e;
-  --accent-hover: #1e5e4e;
+  --accent: #1d5a4a;
+  --accent-hover: #174b3e;
   --accent-text: #ffffff;
   --accent-ink: #174b3e;
-  --accent-soft: rgba(23, 75, 62, 0.085);
-  --accent-border: rgba(23, 75, 62, 0.26);
+  --accent-soft: rgba(29, 90, 74, 0.09);
+  --accent-border: rgba(29, 90, 74, 0.28);
 
-  /* Calm, publication-grade diagram & semantic tokens (WCAG AA+ on light) */
-  --chart-bg: #f3f5f0;
-  --chart-surface: #e8ece4;
-  --chart-grid: rgba(23, 38, 34, 0.14);
-  --chart-ink: #172622;
-  --chart-muted: #55665f;
-  --chart-accent: #174b3e;
-  --chart-warm: #a6621c;
-  --chart-cool: #246885;
+  --chart-bg: #efece3;
+  --chart-surface: #e6e2d6;
+  --chart-grid: rgba(29, 34, 30, 0.14);
+  --chart-ink: #1d221e;
+  --chart-muted: #5b635b;
+  --chart-accent: #1d5a4a;
+  --chart-warm: #9c5526;
+  --chart-cool: #2d7487;
 
-  --ok: #1b6b45;
-  --ok-soft: rgba(27, 107, 69, 0.085);
-  --ok-border: rgba(27, 107, 69, 0.28);
+  --ok: #2f6e43;
+  --ok-soft: rgba(47, 110, 67, 0.1);
+  --ok-border: rgba(47, 110, 67, 0.3);
 
-  --err: #a83c32;
-  --err-soft: rgba(168, 60, 50, 0.08);
-  --err-border: rgba(168, 60, 50, 0.25);
+  --err: #a5442b;
+  --err-soft: rgba(165, 68, 43, 0.09);
+  --err-border: rgba(165, 68, 43, 0.28);
 
-  --warn: #8a5a14;
-  --warn-soft: rgba(186, 134, 32, 0.1);
-  --warn-border: rgba(186, 134, 32, 0.28);
+  --warn: #94621c;
+  --warn-soft: rgba(148, 98, 28, 0.1);
+  --warn-border: rgba(148, 98, 28, 0.3);
+
+  /* Subject accents: used only inside diagrams and photo captions */
+  --ice: #3f7f9c;
+  --sediment: #8a5f2f;
+  --ocean: #2d7487;
+  --magma: #a84b2c;
+  --energy: #9c5526;
+
+  --scrim: linear-gradient(180deg, rgba(10, 13, 11, 0) 0%, rgba(10, 13, 11, 0.2) 45%, rgba(10, 13, 11, 0.8) 100%);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   --radius: 14px;
   --radius-sm: 9px;
   --shadow-soft: 0 4px 18px rgba(23, 38, 34, 0.05);
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  /* True clean neutral charcoal dark palette (zero muddy green tint) */
-  --bg: #161719;
-  --rail: #121315;
-  --sidebar-bg: #121315;
-  --surface: #1e2023;
-  --surface-2: #26292e;
-  --surface-hover: #2e3238;
-  --border: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.17);
-  --line: #2d3035;
-  --text: #f4f2ee;
-  --text-secondary: #b9bcc2;
-  --text-muted: #8b9098;
+  /* Forge dark: subtly moss-tinted charcoal (Landon, Dec 8 2026) */
+  --bg: #121513;
+  --bg-2: #181c19;
+  --bg-3: #20251f;
+  --rail: #121513;
+  --sidebar-bg: #121513;
+  --surface: #181c19;
+  --surface-2: #20251f;
+  --surface-hover: #2a3029;
+  --border: rgba(214, 226, 206, 0.1);
+  --border-strong: rgba(214, 226, 206, 0.18);
+  --line: rgba(214, 226, 206, 0.1);
+  --text: #ebe8df;
+  --text-secondary: #bdbcb1;
+  --text-muted: #8b8f84;
 
-  /* Refined soft sage accent on neutral charcoal */
-  --accent: #a8d8ba;
-  --accent-hover: #bce5cb;
-  --accent-text: #122119;
-  --accent-ink: #b5e0c5;
-  --accent-soft: rgba(168, 216, 186, 0.12);
-  --accent-border: rgba(168, 216, 186, 0.32);
+  --accent: #a9c9a0;
+  --accent-hover: #bcd6b4;
+  --accent-text: #121513;
+  --accent-ink: #c6dfbd;
+  --accent-soft: rgba(169, 201, 160, 0.12);
+  --accent-border: rgba(169, 201, 160, 0.32);
 
-  /* Clean dark diagram tokens (WCAG AA+ on charcoal) */
-  --chart-bg: #16181b;
-  --chart-surface: #23262b;
-  --chart-grid: rgba(255, 255, 255, 0.12);
-  --chart-ink: #f4f2ee;
-  --chart-muted: #989da6;
-  --chart-accent: #a8d8ba;
-  --chart-warm: #e6be78;
-  --chart-cool: #7ebbd6;
+  --chart-bg: #181c19;
+  --chart-surface: #20251f;
+  --chart-grid: rgba(214, 226, 206, 0.12);
+  --chart-ink: #ebe8df;
+  --chart-muted: #9a9e92;
+  --chart-accent: #a9c9a0;
+  --chart-warm: #e2bd76;
+  --chart-cool: #7fbccb;
 
-  --ok: #78dfa6;
-  --ok-soft: rgba(120, 223, 166, 0.11);
-  --ok-border: rgba(120, 223, 166, 0.3);
+  --ok: #9fd0a0;
+  --ok-soft: rgba(159, 208, 160, 0.12);
+  --ok-border: rgba(159, 208, 160, 0.3);
 
-  --err: #f29489;
-  --err-soft: rgba(242, 148, 137, 0.11);
-  --err-border: rgba(242, 148, 137, 0.28);
+  --err: #e5a08a;
+  --err-soft: rgba(229, 160, 138, 0.12);
+  --err-border: rgba(229, 160, 138, 0.3);
 
-  --warn: #e6be78;
-  --warn-soft: rgba(230, 190, 120, 0.11);
-  --warn-border: rgba(230, 190, 120, 0.3);
+  --warn: #e2bd76;
+  --warn-soft: rgba(226, 189, 118, 0.12);
+  --warn-border: rgba(226, 189, 118, 0.3);
 
+  --ice: #a9cfe0;
+  --sediment: #d1ac80;
+  --ocean: #7fbccb;
+  --magma: #e08a68;
+  --energy: #d9925f;
+
+  --scrim: linear-gradient(180deg, rgba(10, 13, 11, 0) 0%, rgba(10, 13, 11, 0.25) 45%, rgba(14, 17, 15, 0.92) 100%);
   --shadow-soft: 0 6px 24px rgba(0, 0, 0, 0.28);
 }
 
@@ -115,7 +132,7 @@ body {
   font-size: 15px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 180ms ease, color 180ms ease;
 }
 
