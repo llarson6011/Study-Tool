@@ -1,5 +1,14 @@
 # StudyForge Changelog
 
+## v2.2.0 — 2026-12-09 — Forge compositions (branch ui/redesign-learning-experience)
+
+### Changed
+- **Atlas, Folio and Lens coexist.** One Learn engine, three content-driven compositions (see design/DIRECTION.md). Same topic data, checks, practice, sources and mastery in all three.
+- **Lens canvas for El Niño** with a Natural Earth Pacific basemap, state toggle, thermocline section and an optional, unscored map task.
+- **Resume where you stopped**: last topic per course and last section per topic (UI-only key `study-forge-forge-ui-v1`); revisits skip the full photo intro.
+- **Lesson rail**: prev/next concept, richer topic menu, labelled sections, View menu (layout + depth), Practice jump. `[` / `]` keys.
+- **Readability and spacing**: no faded content text, tighter section rhythm.
+
 ## v2.1.0 — 2026-12-09 — Forge redesign (branch ui/redesign-learning-experience)
 
 ### Changed

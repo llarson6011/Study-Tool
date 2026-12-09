@@ -21,6 +21,7 @@ import {
 import { getTopicById } from './data/topics';
 import { ForgeLearnView } from './components/forge/ForgeLearnView';
 import { ForgeHomeView } from './components/forge/ForgeHomeView';
+import { readForgeUi } from './design/compositions';
 
 const THEME_STORAGE_KEY = 'study-forge-theme-v2';
 
@@ -76,9 +77,14 @@ export const App: React.FC = () => {
   const [barHidden, setBarHidden] = useState(false);
   const [barOverPhoto, setBarOverPhoto] = useState(false);
   const [learnFocusMode, setLearnFocusMode] = useState(false);
-  const [selectedCourseTopic, setSelectedCourseTopic] = useState<Record<'geog104-lec3' | 'geog178-exam2', string>>({
-    'geog104-lec3': ACTIVE_WORKSPACES['geog104-lec3'].topics[0].id,
-    'geog178-exam2': ACTIVE_WORKSPACES['geog178-exam2'].topics[0].id,
+  const [selectedCourseTopic, setSelectedCourseTopic] = useState<Record<'geog104-lec3' | 'geog178-exam2', string>>(() => {
+    // Resume at the last lesson opened in each course (UI-only memory, separate key)
+    const last = readForgeUi().lastTopic;
+    const pick = (id: 'geog104-lec3' | 'geog178-exam2') => {
+      const t = last[id];
+      return t && ACTIVE_WORKSPACES[id].topics.some((x) => x.id === t) ? t : ACTIVE_WORKSPACES[id].topics[0].id;
+    };
+    return { 'geog104-lec3': pick('geog104-lec3'), 'geog178-exam2': pick('geog178-exam2') };
   });
   const [examInitialSubTab, setExamInitialSubTab] = useState<'exam' | 'diagnostic' | 'student-qs'>('exam');
 

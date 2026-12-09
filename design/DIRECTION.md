@@ -32,3 +32,17 @@ Why:
 - The Lab 2 views.
 - The grading basis labels.
 - The old `CourseLearnView` and `MultiCourseHomeView` are still in the code base as a fallback.
+
+## Iteration 2: three compositions, one learning system (Dec 9)
+
+Landon's review: keep Atlas as the identity, and let Folio and Lens coexist as lesson compositions chosen by the content.
+
+- **One engine.** `src/components/forge/ForgeLearnView.tsx` renders every topic from the same data, with the same check, practice, grading, source sheet and mastery recording. Only the opening and the arrangement change.
+- **Atlas** (photo-led, geographical): full-bleed photo on the first visit, then a compact photo band on revisits so you land on the content. Demo: GEOG 104 glacier formation and erosion.
+- **Folio** (essay, conceptual): editorial opening with an optional side photo, an essay column with numbered sections, and a margin for terms and sources. Demo: GEOG 178 toxicants and biomagnification.
+- **Lens** (interactive, spatial): a viewport-height canvas with an explaining panel. Demo: GEOG 178 El Niño on a real Pacific basemap (Natural Earth), Normal / El Niño / La Niña states, a thermocline section and an optional "find it on the map" task.
+- The default per topic lives in `src/design/compositions.ts`. The learner can switch in the rail's View menu; the choice is remembered per topic.
+- **Depth** (Quick review, Standard, Deep) sits in the same View menu and works in every composition.
+- **Resume.** UI-only memory in `localStorage['study-forge-forge-ui-v1']` (separate from both progress keys) stores the last topic per course and the last section per topic. Reopening a lesson jumps to that section with a "Picked up where you left off" note; home shows "Continue: topic · section".
+- **Navigation.** The rail has previous/next concept buttons, a topic menu showing each lesson's composition, mastery and "needs review", section dots with labels, Sources, a Practice jump and Focus. `[` and `]` move between concepts.
+- **Readability.** No content text is faded or dimmed by scroll position; section spacing is tightened (about 40–72px instead of up to 120px) and the photo hero is 80vh.

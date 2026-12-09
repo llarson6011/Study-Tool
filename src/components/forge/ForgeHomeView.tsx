@@ -4,6 +4,17 @@ import type { NavTab } from '../../types';
 import type { ConceptMasteryLevel, MultiCourseState, WorkspaceId } from '../../types/courses';
 import { ACTIVE_WORKSPACES, AdaptivePlanTask, buildAdaptiveDailyPlan } from '../../data/courseRegistry';
 import { COURSE_COVER, TOPIC_PHOTO } from '../../design/imagery';
+import { readForgeUi } from '../../design/compositions';
+
+const SEC_NAME: Record<string, string> = {
+  visual: 'Explore',
+  how: 'Explanation',
+  lecture: 'Lecture',
+  check: 'Check',
+  example: 'Example',
+  myths: 'Pitfalls',
+  practice: 'Practice',
+};
 
 /**
  * Forge home: the "Atlas" overview. One photograph, one sentence about what matters today,
@@ -47,6 +58,7 @@ export const ForgeHomeView: React.FC<Props> = ({
   onToggleLabReactivate,
 }) => {
   const plan = buildAdaptiveDailyPlan(mcState);
+  const ui = readForgeUi();
 
   useEffect(() => {
     document.body.dataset.photoTop = '1';
@@ -143,6 +155,9 @@ export const ForgeHomeView: React.FC<Props> = ({
           const ws = mcState.workspaces[wsId];
           const r = plan.readinessByWorkspace[wsId];
           const c = COURSE_COVER[wsId];
+          const lastId = ui.lastTopic[wsId];
+          const last = lastId ? meta.topics.find((t) => t.id === lastId) : undefined;
+          const lastSec = last ? ui.topics[last.id]?.sec : undefined;
           return (
             <article key={wsId} className="fh-course">
               <header className="fh-course-head">
@@ -187,9 +202,16 @@ export const ForgeHomeView: React.FC<Props> = ({
               </ol>
 
               <div className="fh-course-actions">
-                <button type="button" className="fl-btn" onClick={() => onSelectWorkspaceAndTab(wsId, 'learn')}>
-                  Learn <ArrowRight size={15} />
-                </button>
+                {last ? (
+                  <button type="button" className="fl-btn" onClick={() => onSelectWorkspaceAndTab(wsId, 'learn', last.id)}>
+                    Continue: {last.shortTitle}
+                    {lastSec && lastSec !== 'open' ? ` · ${SEC_NAME[lastSec] ?? lastSec}` : ''} <ArrowRight size={15} />
+                  </button>
+                ) : (
+                  <button type="button" className="fl-btn" onClick={() => onSelectWorkspaceAndTab(wsId, 'learn')}>
+                    Start learning <ArrowRight size={15} />
+                  </button>
+                )}
                 <button type="button" className="fl-link" onClick={() => onSelectWorkspaceAndTab(wsId, 'exam', undefined, !r.diagnosticTaken)}>
                   {r.diagnosticTaken ? 'Practice exam' : 'Take the diagnostic'}
                 </button>
