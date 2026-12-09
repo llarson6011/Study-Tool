@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyForge · Concept C · Lens</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* VOICE: an explorable instrument — the subject fills the screen, text is a lens held over it.
+   IDEA: the map/diagram IS the page; explanation responds to where you look and what you change.
+   PICTURE: full-viewport Pacific with live SST, winds and an equatorial cross-section.
+   TYPE: Newsreader for titles, Public Sans everywhere else.
+   LAYOUT: canvas 100vw × 100vh; a 420px lens column on the left; a practice tray rises from the bottom. */
+html,body{height:100%}
+body{overflow:hidden}
+.screen{position:fixed;inset:0;display:none}.screen.on{display:block}
+
+/* ── Floating navigation: one pill, command palette on ⌘K ── */
+.nav{position:fixed;top:18px;left:18px;z-index:50;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);box-shadow:0 0 0 1px var(--line),0 8px 30px rgba(0,0,0,.18);font:500 14px/1 var(--sans)}
+.nav button{height:34px;padding:0 13px;border-radius:999px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.nav button:hover{background:var(--bg-3);color:var(--ink)}
+.nav .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.nav kbd{font:500 11.5px/1 var(--sans);color:var(--ink-3);border:1px solid var(--line-2);border-radius:5px;padding:3px 5px}
+.navr{position:fixed;top:18px;right:18px;z-index:50;display:flex;gap:8px}
+.navr button{height:42px;padding:0 16px;border-radius:999px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);box-shadow:0 0 0 1px var(--line);font:500 14px/1 var(--sans);color:var(--ink-2)}
+.navr button:hover{color:var(--ink)}
+
+/* Palette */
+.pal{position:fixed;inset:0;z-index:90;display:none;place-items:start center;padding-top:14vh;background:rgba(6,8,7,.45)}
+.pal.on{display:grid;animation:pin .25s var(--ease)}
+@keyframes pin{from{opacity:0}to{opacity:1}}
+.pal .box{width:min(640px,92vw);background:var(--bg-2);border-radius:14px;box-shadow:0 0 0 1px var(--line-2),0 30px 80px rgba(0,0,0,.45);overflow:hidden}
+.pal input{width:100%;height:58px;border:0;background:transparent;color:var(--ink);font:400 19px var(--sans);padding:0 22px;border-bottom:1px solid var(--line)}
+.pal input:focus{outline:none}
+.pal ul{list-style:none;margin:0;padding:8px;max-height:52vh;overflow:auto}
+.pal li{display:flex;justify-content:space-between;gap:16px;padding:11px 14px;border-radius:8px;font:400 15px/1.35 var(--sans);color:var(--ink-2);cursor:pointer}
+.pal li small{color:var(--ink-4);white-space:nowrap}
+.pal li.sel,.pal li:hover{background:var(--bg-3);color:var(--ink)}
+.pal .grp{font:600 12px var(--sans);color:var(--ink-4);padding:10px 14px 4px}
+
+/* ── Overview: constellation ── */
+#overview{background:var(--bg)}
+.ov-text{position:absolute;left:0;top:0;bottom:0;width:min(440px,34vw);padding:110px 40px 40px 48px;display:flex;flex-direction:column;z-index:3}
+.ov-text .k{font:500 14px/1.4 var(--sans);color:var(--ink-3);margin:0 0 12px}
+.ov-text h1{font:400 56px/1 var(--serif);margin:0 0 18px;letter-spacing:-.02em}
+.ov-text p{color:var(--ink-2);margin:0 0 14px;font-size:16.5px}
+.next{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+.next .lbl{font:500 13px var(--sans);color:var(--accent-ink);margin-bottom:8px}
+.next h2{font:400 28px/1.15 var(--serif);margin:0 0 8px}
+.next p{font-size:15px;color:var(--ink-3)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);font:600 14.5px/1 var(--sans)}
+.legend{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px 18px;font:400 13px/1.4 var(--sans);color:var(--ink-3)}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.sky{position:absolute;inset:0 0 0 min(440px,34vw)}
+.sky svg{width:100%;height:100%}
+.unitlbl{font:500 13px var(--sans);fill:var(--ink-3)}
+.node{cursor:pointer}
+.node circle.ring{fill:none;stroke-width:2.2;transition:all .3s}
+.node .ttl{font:400 17px var(--serif);fill:var(--ink);opacity:.9;pointer-events:none}
+.node .sub{font:400 12.5px var(--sans);fill:var(--ink-3);pointer-events:none}
+.node:hover .ttl{fill:var(--accent-ink)}
+.node:hover circle.ring{stroke-width:3.5}
+.edge{stroke:var(--line-2);stroke-width:1.2;fill:none}
+.pulse{fill:none;stroke:var(--accent);animation:pulse 2.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{from{opacity:.8;transform:scale(1)}to{opacity:0;transform:scale(1.5)}}
+.zoomer{position:fixed;z-index:60;border-radius:50%;overflow:hidden;pointer-events:none;transition:all .75s var(--ease)}
+.zoomer img{width:100%;height:100%;object-fit:cover}
+
+/* ── Lesson: map canvas ── */
+#lesson{background:var(--bg)}
+.canvas{position:absolute;inset:0 0 0 430px;display:flex;flex-direction:column;background:var(--bg-2)}
+.map{position:relative;flex:1;min-height:0;display:grid;place-items:center;padding-top:64px}
+.map svg{width:100%;height:100%}
+.xs{position:relative;height:190px;border-top:1px solid var(--line)}
+.xs svg{width:100%;height:100%}
+.lens{position:absolute;left:0;top:0;bottom:0;width:430px;z-index:5;padding:90px 34px 24px 40px;display:flex;flex-direction:column;background:var(--bg);overflow:auto}
+.lens .k{font:500 13.5px/1.4 var(--sans);color:var(--ink-3);margin:0 0 10px}
+.lens h1{font:400 34px/1.06 var(--serif);margin:0 0 14px;letter-spacing:-.015em}
+.lens .lead{font-size:16px;color:var(--ink-2);margin:0 0 20px}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--bg-3);margin-bottom:22px;align-self:flex-start}
+.seg button{padding:9px 16px;border-radius:999px;font:500 14px/1 var(--sans);color:var(--ink-2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lens>*{flex-shrink:0}
+.here{border-left:2px solid var(--accent);padding:2px 0 2px 18px;min-height:132px}
+.here h3{font:600 16px/1.35 var(--sans);margin:0 0 6px}
+.here p{font-size:15.5px;line-height:1.6;color:var(--ink-2);margin:0 0 8px}
+.here .hint{font:400 13.5px var(--sans);color:var(--ink-3)}
+.flip{list-style:none;padding:0;margin:18px 0 0;font:400 14.5px/1.45 var(--sans);color:var(--ink-2)}
+.flip li{display:grid;grid-template-columns:22px 1fr;gap:6px;padding:7px 0;border-top:1px solid var(--line)}
+.flip li::before{content:"→";color:var(--warn)}
+.srcs{margin-top:auto;padding-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 13px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line-2);font:500 12.5px/1 var(--sans);color:var(--ink-2)}
+.pill:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}
+.go-prac{margin-top:14px;align-self:flex-start}
+.hot{cursor:pointer}
+.hot .h{fill:var(--ink);transition:r .2s}
+.hot .hr{fill:none;stroke:var(--ink);stroke-opacity:.5;animation:pulse 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+.hot text{font:600 14px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.hot.sel .h{fill:var(--accent)}
+.hot.sel text{fill:var(--accent-ink)}
+.maplbl{font:500 13px var(--sans);fill:var(--ink-3)}
+.press{font:700 22px var(--serif);paint-order:stroke;stroke:var(--bg);stroke-width:5px}
+.wind{stroke:var(--ink);stroke-opacity:.75;stroke-width:2;fill:none;stroke-dasharray:6 10;animation:blow 1.2s linear infinite}
+@keyframes blow{to{stroke-dashoffset:-32}}
+.credit{position:absolute;right:16px;bottom:200px;font:400 11.5px var(--sans);color:var(--ink-4);z-index:4}
+
+/* Slide drawer */
+.drawer{position:fixed;right:18px;top:76px;width:min(520px,40vw);z-index:40;background:var(--bg-2);border-radius:12px;box-shadow:0 0 0 1px var(--line-2),0 24px 60px rgba(0,0,0,.35);transform:translateX(calc(100% + 30px));transition:transform .5s var(--ease);overflow:hidden}
+.drawer.on{transform:none}
+.drawer header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font:600 14px var(--sans)}
+.drawer header small{display:block;font-weight:400;color:var(--ink-3);font-size:12.5px}
+.drawer img{width:100%}
+.drawer button{color:var(--ink-3);font:500 13px var(--sans)}
+
+/* Practice tray */
+.tray{position:fixed;left:calc(430px + (100vw - 430px) / 2);bottom:20px;width:min(760px,calc(100vw - 480px));transform:translate(-50%,calc(100% + 40px));z-index:45;background:var(--bg);border-radius:16px;box-shadow:0 0 0 1px var(--line-2),0 30px 80px rgba(0,0,0,.45);padding:22px 26px 20px;transition:transform .6s var(--ease)}
+.tray.on{transform:translate(-50%,0)}
+.tray .meta{display:flex;justify-content:space-between;font:500 13px var(--sans);color:var(--ink-3);margin-bottom:10px}
+.tray .q{font:400 23px/1.35 var(--serif);margin:0 0 10px}
+.tray .ins{font:500 14px var(--sans);color:var(--accent-ink);display:flex;align-items:center;gap:8px}
+.tray .fb{font:400 15.5px/1.6 var(--sans);color:var(--ink-2);margin-top:12px;display:none}
+.tray .fb.on{display:block;animation:pin .4s}
+.tray .fb b{color:var(--ink)}
+.tray .acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.tray .acts .btn{height:40px;font-size:14px}
+.tray .acts .ghost{background:transparent;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line-2)}
+.mapdim{position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .5s;pointer-events:none}
+.practicing .mapdim{background:rgba(0,0,0,.12)}
+.practicing .lens{opacity:.35;pointer-events:none;transition:opacity .4s}
+.mark{pointer-events:none}
+@media (max-width:1100px){
+  body{overflow:auto}
+  .screen{position:relative}
+  .lens{position:relative;width:auto;background:var(--bg);padding-top:80px}
+  .canvas{position:relative;inset:auto}.map{height:56vh}
+  .xs{position:relative}
+  .ov-text{position:relative;width:auto}
+  .sky{position:relative;height:70vh;inset:auto}
+  .tray{width:calc(100vw - 32px);left:16px;transform:translateY(calc(100% + 40px))}
+  .tray.on{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="nav" id="nav">
+  <button data-go="overview"><span class="dot"></span>GEOG 178 · Exam 2</button>
+  <button id="crumb" hidden></button>
+  <button id="palBtn" aria-label="Jump to a concept or action">Jump <kbd>⌘K</kbd></button>
+</div>
+<div class="navr">
+  <button id="srcBtn">Original slide</button>
+  <button id="themeBtn" aria-label="Toggle theme">Theme</button>
+</div>
+
+<!-- ═════════ OVERVIEW ═════════ -->
+<section class="screen on" id="overview">
+  <div class="ov-text">
+    <p class="k">GEOG 178 · Conservation of the Environment · Dr. H. Jol</p>
+    <h1>Exam 2, the makeup</h1>
+    <p>Eleven concepts across Chapters 10, 14, 16 and the Chapter 19 lectures. Lines show what builds on what.</p>
+    <p style="color:var(--warn);font-size:14.5px">The makeup date isn’t confirmed yet, and the Chapter 19 textbook PDF is missing. Ch. 19 is taught from the Apr 30, May 5 and May 7 slides.</p>
+    <div class="next">
+      <div class="lbl">Recommended next · 15 min</div>
+      <h2>Gyres, upwelling and El Niño</h2>
+      <p>It unlocks reefs and fisheries, and it’s the Apr 28 review question.</p>
+      <button class="btn" id="openEnso">Open the Pacific →</button>
+    </div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Understood</span><span><i style="border:2px solid var(--warn)"></i>Missed recently</span><span><i style="border:1px solid var(--ink-3)"></i>Not started</span><span style="width:100%;color:var(--ink-4)">Marks are example state for this preview.</span></div>
+  </div>
+  <div class="sky"><svg id="sky" role="img" aria-label="Concept map of GEOG 178 Exam 2"></svg></div>
+</section>
+
+<!-- ═════════ LESSON ═════════ -->
+<section class="screen" id="lesson">
+  <div class="canvas"><div class="map"><svg id="map" viewBox="40 96 1520 528" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Equatorial Pacific map with sea surface temperature, winds and pressure"></svg><div class="mapdim"></div></div>
+  <div class="xs"><svg id="xs" viewBox="40 0 1520 190" preserveAspectRatio="none" role="img" aria-label="Equatorial Pacific cross-section showing the thermocline"></svg></div></div>
+  <span class="credit">Land: Natural Earth (public domain). Temperatures and winds are schematic.</span>
+  <aside class="lens" id="lens">
+    <p class="k">Unit 3 · Ch. 16 · Assign #25–26 · Apr 28</p>
+    <h1>The Pacific’s heat pump, and what El Niño switches off</h1>
+    <p class="lead">Trade winds pile warm water in the west and pull cold, nutrient-rich water up off Peru. Change the state, then click a place on the map.</p>
+    <div class="seg" role="group" aria-label="Pacific state">
+      <button data-mode="normal" aria-pressed="true">Normal</button>
+      <button data-mode="nino" aria-pressed="false">El Niño</button>
+      <button data-mode="nina" aria-pressed="false">La Niña</button>
+    </div>
+    <div class="here" id="here" aria-live="polite"></div>
+    <ul class="flip" id="flip" hidden></ul>
+    <div class="srcs"><button class="pill" data-src="apr28">Apr 28 · Slides 32–37</button><button class="pill" data-src="ch16">Ch. 16 · p. 426 (PDF p. 7)</button></div>
+    <button class="btn go-prac" id="goPrac">Practise on the map →</button>
+  </aside>
+</section>
+
+<div class="drawer" id="drawer"><header><div id="dT">Apr 28 lecture<small id="dS">Slide 32 · PDF page 5</small></div><button id="dX">Close</button></header><img id="dI" src="" alt=""></div>
+
+<div class="tray" id="tray" role="dialog" aria-label="Practice question">
+  <div class="meta"><span>Practice · Study mode · map question</span><span>Apr 28 Review Q2 · Assign #26</span></div>
+  <p class="q">El Niño is on. Click the place where cold, nutrient-rich upwelling shuts down, collapsing a major fishery.</p>
+  <div class="ins" id="ins">◎ Click on the map</div>
+  <div class="fb" id="tfb" aria-live="polite"></div>
+  <div class="acts" id="tacts" hidden><button class="btn" id="tNext">Next question →</button><button class="btn ghost" id="tBack">Back to exploring</button></div>
+</div>
+
+<div class="pal" id="pal" role="dialog" aria-modal="true" aria-label="Jump to"><div class="box"><input id="palIn" placeholder="Jump to a concept, source or action…" aria-label="Search"><ul id="palList"></ul></div></div>
+
+<nav class="proto" aria-label="Prototype states" style="left:auto;right:16px">
+  <b>Concept C · Lens</b>
+  <button data-go="overview" aria-current="true">Course</button>
+  <button data-go="lesson">Lesson</button>
+  <button data-go="lesson" data-mode-to="nino">El Niño</button>
+  <button data-go="practice">Practice</button>
+  <a href="index.html">All concepts</a>
+</nav>
+<script src="pacific-land.js"></script>
+<script src="c-lens.js"></script>
+</body>
+</html>

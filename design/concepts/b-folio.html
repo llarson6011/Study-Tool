@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyForge · Concept B · Folio</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* VOICE: an interactive scientific essay — patient, exact, typographic.
+   IDEA: Ciechanowski-style reading: prose and live figures alternate; nothing is boxed.
+   PICTURE: figures break out wider than the text; sources and terms live in the margin.
+   TYPE: Newsreader display + Newsreader body for long reading; Public Sans for UI and figure labels.
+   LAYOUT: spine | 640px measure | 300px margin, centred as one composition at 1440–1920. */
+body{font-family:var(--serif);font-size:20px;line-height:1.62}
+.ui{font-family:var(--sans)}
+/* ── Minimal header ── */
+.top{position:fixed;inset:0 0 auto 0;height:52px;z-index:40;display:flex;align-items:center;gap:14px;padding:0 28px;font:500 14px/1 var(--sans);color:var(--ink-3);transition:opacity .4s,background .3s}
+.top.solid{background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px)}
+.top a,.top button{color:var(--ink-3);text-decoration:none}.top a:hover,.top button:hover{color:var(--ink)}
+.top .here{color:var(--ink-2)}
+.top .r{margin-left:auto;display:flex;gap:18px}
+.screen{display:none}.screen.on{display:block;animation:fade .55s var(--ease)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* ── Page grid: spine | text | margin ── */
+.page{display:grid;grid-template-columns:minmax(24px,1fr) minmax(0,660px) 56px minmax(0,300px) minmax(24px,1fr);column-gap:0}
+.page>*{grid-column:2}
+.page>.wide{grid-column:2/5}
+.page>.full{grid-column:1/-1}
+.note{grid-column:4;font:400 14.5px/1.5 var(--sans);color:var(--ink-3);align-self:start;margin-top:6px}
+.note b{color:var(--ink-2);font-weight:600}
+.note img{border-radius:3px;margin:4px 0 8px;cursor:zoom-in;opacity:.92;transition:opacity .2s}
+.note img:hover{opacity:1}
+.note .cite{font-size:12px}
+.row{display:contents}
+
+/* ── Contents (course overview) ── */
+.band{position:relative;height:52vh;min-height:380px;overflow:hidden}
+.band img{width:100%;height:100%;object-fit:cover;object-position:center 62%;filter:saturate(.85)}
+.band::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),var(--bg) 98%)}
+.band .credit{position:absolute;right:18px;bottom:14px;z-index:2;font:400 11.5px var(--sans);color:var(--ink-3)}
+.course-h{margin-top:-120px;position:relative;z-index:2}
+.course-h .k{font:500 15px var(--sans);color:var(--ink-3);margin:0 0 10px}
+.course-h h1{font:400 clamp(52px,6vw,88px)/.98 var(--serif);letter-spacing:-.025em;margin:0}
+.lede{font-size:23px;line-height:1.5;color:var(--ink-2);margin:28px 0 0;max-width:30em}
+.lede em{color:var(--ink)}
+.toc{list-style:none;padding:0;margin:56px 0 0;counter-reset:t}
+.toc li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:18px;align-items:baseline;padding:22px 0;border-top:1px solid var(--line);cursor:pointer;transition:padding .35s var(--ease)}
+.toc li:last-child{border-bottom:1px solid var(--line)}
+.toc li::before{counter-increment:t;content:counter(t);font:400 30px/1 var(--serif);color:var(--ink-4)}
+.toc h3{font:400 27px/1.2 var(--serif);margin:0;transition:color .2s}
+.toc .m{font:400 14px/1.5 var(--sans);color:var(--ink-3);margin-top:6px}
+.toc .st{font:500 13.5px/1 var(--sans);color:var(--ink-3);white-space:nowrap}
+.toc li:hover h3{color:var(--accent-ink)}
+.toc li.cur::before{color:var(--accent)}
+.toc li.cur .st{color:var(--accent-ink)}
+.toc li.miss .st{color:var(--warn)}
+.toc li.done h3{color:var(--ink-2)}
+.toc-note{position:sticky;top:90px}
+.toc-note figure{margin:0 0 16px;aspect-ratio:4/5;overflow:hidden;border-radius:3px;background:var(--bg-3)}
+.toc-note figure img{width:100%;height:100%;object-fit:cover;transition:opacity .4s}
+.today{font:400 15px/1.55 var(--sans);color:var(--ink-2)}
+.today h4{font:400 italic 22px/1.3 var(--serif);margin:0 0 10px;color:var(--ink)}
+.today ol{margin:10px 0 18px;padding-left:18px}
+.today li{margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);font:600 14.5px/1 var(--sans)}
+.btn.ghost{background:transparent;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line-2)}
+.appendix{margin:72px 0 120px;font:400 15.5px/1.6 var(--sans);color:var(--ink-3)}
+.appendix b{color:var(--ink-2);font-weight:600}
+
+/* ── Essay ── */
+.spine{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:14px;font:500 13px/1.2 var(--sans)}
+.spine a{display:flex;align-items:center;gap:12px;color:var(--ink-4);text-decoration:none}
+.spine a i{width:14px;height:1px;background:currentColor;transition:width .3s var(--ease)}
+.spine a span{opacity:0;transform:translateX(-6px);transition:all .3s var(--ease);white-space:nowrap;background:var(--bg);padding:2px 6px}
+.spine:hover a span{opacity:1;transform:none}
+.spine a.on{color:var(--accent-ink)}.spine a.on i{width:26px}
+.spine a:hover{color:var(--ink)}
+.e-head{padding-top:132px}
+.e-head .k{font:500 15px/1.4 var(--sans);color:var(--ink-3);margin:0 0 16px}
+.e-head h1{font:400 clamp(46px,4.6vw,72px)/1.02 var(--serif);letter-spacing:-.02em;margin:0 0 22px;text-wrap:balance}
+.e-head .sub{font-size:22px;color:var(--ink-2);margin:0}
+.hero-fig{margin:48px 0 8px}
+.hero-fig img{width:100%;aspect-ratio:21/9;object-fit:cover;border-radius:2px}
+figcaption{font:400 14px/1.5 var(--sans);color:var(--ink-3);margin-top:12px;max-width:72ch}
+h2{font:400 34px/1.15 var(--serif);margin:72px 0 18px;letter-spacing:-.01em}
+p{margin:0 0 22px;color:var(--ink-2)}
+p strong{color:var(--ink);font-weight:600}
+.k-term{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
+
+/* Figures: no frames — the figure sits on the page */
+.fig{margin:36px 0 40px}
+.fig .canvas{position:relative;height:380px}
+.fig svg{width:100%;height:100%;display:block;overflow:visible}
+.controls{display:flex;flex-wrap:wrap;gap:12px 36px;align-items:center;margin-top:14px;font:500 14.5px/1 var(--sans);color:var(--ink-2)}
+.controls label{display:flex;align-items:center;gap:14px;flex:1;min-width:240px}
+.controls output{font:600 15px/1 var(--sans);color:var(--ink);min-width:56px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:30px;background:transparent;cursor:grab}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,var(--c,var(--accent)) var(--p,0%),var(--bg-4) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--ink);margin-top:-8.5px;box-shadow:0 0 0 6px color-mix(in srgb,var(--c,var(--accent)) 22%,transparent)}
+.readout{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 48px;margin-top:22px;font-family:var(--sans)}
+.readout div{font:400 13.5px/1.3 var(--sans);color:var(--ink-3)}
+.readout b{display:block;font:400 40px/1.05 var(--serif);color:var(--ink);font-variant-numeric:tabular-nums;margin-top:4px}
+.readout .eq{font:400 14px/1.4 var(--mono);color:var(--ink-3);grid-column:1/-1;margin-top:6px}
+
+/* Try it — inline, in the flow of the text */
+.try{margin:40px 0;padding:28px 0 6px;border-top:1px solid var(--line-2)}
+.try .lab{font:600 13px/1 var(--sans);color:var(--accent-ink);margin-bottom:14px;display:flex;gap:14px}
+.try .lab span{color:var(--ink-3);font-weight:500}
+.try .q{font:400 25px/1.4 var(--serif);color:var(--ink);margin:0 0 22px}
+.ans{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-family:var(--sans)}
+.ans input{width:180px;height:48px;padding:0 16px;font:500 20px/1 var(--sans);background:transparent;color:var(--ink);border:0;border-bottom:2px solid var(--line-2);border-radius:0;font-variant-numeric:tabular-nums}
+.ans input:focus{outline:none;border-color:var(--accent)}
+.ans .unit{font:400 17px var(--sans);color:var(--ink-3)}
+.fb{font:400 16.5px/1.6 var(--sans);color:var(--ink-2);margin-top:20px;display:none;max-width:60ch}
+.fb.on{display:block;animation:fade .4s}
+.fb.ok b:first-child{color:var(--ok)}.fb.no b:first-child{color:var(--err)}
+.ladder{font:400 15.5px/1.6 var(--sans);margin-top:16px;color:var(--ink-3)}
+.ladder button{color:var(--accent-ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);margin-right:18px}
+.ladder ol{margin:12px 0 0;padding-left:20px;color:var(--ink-2)}
+.ladder li{margin-bottom:6px}
+.basis{font:500 12.5px/1.4 var(--sans);color:var(--ink-4);margin-top:18px}
+.trap{margin:44px 0;font:400 italic 27px/1.4 var(--serif);color:var(--ink)}
+.trap small{display:block;font:400 15.5px/1.6 var(--sans);font-style:normal;color:var(--ink-3);margin-top:10px}
+.next{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:center;margin:96px 0 140px;padding-top:28px;border-top:1px solid var(--line);cursor:pointer}
+.next img{aspect-ratio:4/3;object-fit:cover;border-radius:2px;transition:transform .6s var(--ease)}
+.next:hover img{transform:scale(1.03)}
+.next .k{font:500 14px var(--sans);color:var(--ink-3)}
+.next h3{font:400 32px/1.15 var(--serif);margin:8px 0 0}
+/* Lightbox for slides/sources */
+.lb{position:fixed;inset:0;z-index:80;background:color-mix(in srgb,var(--bg) 94%,transparent);display:none;place-items:center;padding:60px}
+.lb.on{display:grid;animation:fade .3s}
+.lb img{max-height:82vh;max-width:min(1100px,90vw);box-shadow:0 20px 70px rgba(0,0,0,.35)}
+.lb p{font:400 14px var(--sans);color:var(--ink-3);text-align:center;margin-top:14px}
+.lb button{position:absolute;top:20px;right:24px;font:500 14px var(--sans);color:var(--ink-2)}
+
+@media (max-width:1180px){
+  .page{grid-template-columns:24px minmax(0,1fr) 24px}
+  .page>*,.page>.wide,.note{grid-column:2}
+  .note{border-left:2px solid var(--line-2);padding-left:14px;margin:-6px 0 24px}
+  .spine{display:none}
+  .toc-note{position:static}
+}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <a href="#" data-go="contents">StudyForge</a><span>/</span><span class="here" id="here">GEOG 104 · Lecture Exam 3</span>
+  <div class="r"><button id="srcAll">Sources</button><button id="themeBtn">Theme</button></div>
+</header>
+
+<!-- ═════════ CONTENTS ═════════ -->
+<main class="screen on" id="contents">
+  <div class="band"><img src="photos/alaska-1964-rail-damage.jpg" alt="Alaska Railroad tracks twisted by the 1964 Great Alaska earthquake"><span class="credit">Alaska Railroad after the 1964 earthquake · U.S. government photograph, public domain</span></div>
+  <div class="page">
+    <header class="course-h">
+      <p class="k">GEOG 104 · Physical Geography · Lecture Exam 3 · Monday, December 15</p>
+      <h1>The restless surface</h1>
+      <p class="lede">Six concepts from November 12 to December 8: how plates move, how they break, and how water and ice <em>carve what’s left</em>. The December 10 coastal lecture will be added when it happens.</p>
+    </header>
+    <aside class="note toc-note" style="grid-row:span 3">
+      <figure><img id="tocImg" src="photos/kennicott-portrait.jpg" alt=""></figure>
+      <div class="today">
+        <h4>Today, about 90 minutes</h4>
+        Pick up the seismic-waves essay where you stopped, then revisit the magnitude question you missed twice.
+        <ol><li>Continue · Seismic waves &amp; magnitude</li><li>Revisit · the M6 vs M8 energy trap</li><li>GEOG 178 · El Niño, 18 min</li></ol>
+        <button class="btn" data-go="essay">Continue reading →</button>
+      </div>
+    </aside>
+    <ol class="toc" id="toc"></ol>
+    <p class="appendix"><b>Appendix.</b> GEOG 104 Lab Exam 2 is complete and archived with its notes and missed items. <a href="#" style="color:var(--ink-2)">Open it</a>. Progress marks on this page are example state for the preview.</p>
+  </div>
+</main>
+
+<!-- ═════════ ESSAY ═════════ -->
+<main class="screen" id="essay">
+  <nav class="spine" id="spine" aria-label="Sections"></nav>
+  <article class="page">
+    <header class="e-head" id="s-intro">
+      <p class="k">Unit 2 · Ch. 12 · November 19 lecture · 14 minutes</p>
+      <h1>When locked rock finally slips</h1>
+      <p class="sub">Seismic waves, logarithmic magnitude, liquefaction and tsunamis.</p>
+    </header>
+    <figure class="hero-fig wide"><img src="photos/alaska-1964-rail-damage.jpg" alt="Railroad tracks bent into waves by ground movement in the 1964 Alaska earthquake" style="object-position:center 60%"><figcaption>The Alaska Railroad after the 1964 earthquake, a megathrust (subduction) event. U.S. government photograph, public domain.</figcaption></figure>
+
+    <p>Plates push on each other for decades while friction keeps a fault locked. The rock bends, storing elastic energy, until friction fails and the rock <strong>snaps back</strong> into a new position. That is <span class="k-term">elastic rebound</span>, and the energy it releases radiates outward as seismic waves.</p>
+    <aside class="note"><b>Focus vs. epicenter.</b> The focus (hypocenter) is the underground rupture point. The epicenter is the point directly above it on the surface.</aside>
+    <p>The rupture starts at the <strong>focus</strong>, underground. What you feel first and what does the damage are two different waves, and the gap between them tells you how far away the rupture was.</p>
+
+    <h2 id="s-waves">The first wave isn’t the dangerous one</h2>
+    <p><strong>P-waves</strong> push and pull the rock in the direction they travel. They’re the fastest, and they pass through solids and liquids. <strong>S-waves</strong> shear the rock side to side; they’re slower and travel through solids only. Surface waves arrive last but shake buildings hardest.</p>
+    <aside class="note"><img src="slides/geog104-lec3/nov19-p4-s34-seismic.jpg" alt="Nov 19 slide 34: seismic waves and seismograph" data-lb="nov19-s34"><b>From the lecture.</b> Seismic waves and seismograph. <button class="cite" data-lb="nov19-p4">Nov 19 · Slide 34 · PDF p. 4</button></aside>
+    <div class="fig wide" id="figSeis">
+      <div class="canvas"><svg id="seis" role="img" aria-label="Seismogram showing P, S and surface wave arrivals"></svg></div>
+      <div class="controls"><label>Distance from the epicenter <input type="range" id="dist" min="50" max="900" step="10" value="300"></label><output id="distOut"></output></div>
+      <figcaption>Drag the distance. The S−P lag grows with distance, so three stations’ lags triangulate the epicenter. Illustrative speeds: P ≈ 6 km/s, S ≈ 3.5 km/s; real speeds vary with depth and rock type.</figcaption>
+    </div>
+
+    <h2 id="s-mag">Each step on the scale is a multiplication</h2>
+    <p>Magnitude is <strong>logarithmic</strong>. Every +1.0 means <strong>10×</strong> the wave amplitude on the seismograph and about <strong>31.6×</strong> the energy released. So two steps is not double. It’s 10 × 10 = 100× the amplitude and 31.6 × 31.6 ≈ <strong>1,000×</strong> the energy.</p>
+    <aside class="note"><b>Moment magnitude (Mw)</b> is preferred for very large earthquakes because the Richter scale saturates above about M7. <button class="cite" data-lb="nov19-p5">Nov 19 · Slides 38–41 · PDF p. 5</button></aside>
+    <div class="fig wide" id="figMag">
+      <div class="canvas" style="height:420px"><svg id="mag" role="img" aria-label="Energy comparison between two earthquake magnitudes"></svg></div>
+      <div class="controls">
+        <label style="--c:var(--ice)">Smaller earthquake <input type="range" id="mA" min="4" max="9" step=".1" value="6" style="--c:var(--ice)"><output id="mAo"></output></label>
+        <label style="--c:var(--magma)">Larger earthquake <input type="range" id="mB" min="4" max="9" step=".1" value="7" style="--c:var(--magma)"><output id="mBo"></output></label>
+      </div>
+      <div class="readout" aria-live="polite">
+        <div>Magnitude difference<b id="rD"></b></div>
+        <div>Wave amplitude<b id="rA"></b></div>
+        <div>Energy released<b id="rE"></b></div>
+        <div class="eq" id="rEq"></div>
+      </div>
+    </div>
+
+    <section class="try" id="s-try">
+      <div class="lab">Try it <span>Practice question 3 of 7 · calculation · optional</span></div>
+      <p class="q">A magnitude 8.0 earthquake strikes a subduction zone, followed by a magnitude 6.0 aftershock. About how many times more energy does the M8.0 release?</p>
+      <form class="ans" id="ansForm"><input id="ans" inputmode="decimal" autocomplete="off" aria-label="Your answer" placeholder="Your answer"><span class="unit">× more energy</span><button class="btn" type="submit">Check</button></form>
+      <div class="fb" id="fb" aria-live="polite"></div>
+      <div class="ladder" id="ladder"><button id="h1">Show a hint</button><button id="setFig">Set the figure to 6.0 → 8.0</button></div>
+      <p class="basis">Answer basis: Verified Course Key · Nov 19 · Slide 40 (PDF p. 5)</p>
+    </section>
+    <aside class="note" style="margin-top:68px"><b>Why this one.</b> Logarithmic scaling is one of the most frequently missed earthquake traps. You missed it twice in the diagnostic <i>(example state)</i>.</aside>
+
+    <h2 id="s-liq">When the ground becomes a liquid</h2>
+    <p>On bedrock, shaking stays shaking. On <strong>water-saturated, loose sand</strong>, it does something stranger: vibration raises the pore-water pressure until the grains lose contact with each other, and the soil behaves like a fluid. Buildings don’t collapse. They tip over, intact.</p>
+    <figure class="fig wide"><img src="slides/geog104-lec3/nov19-p6-s48-liquefaction.jpg" alt="Nov 19 slide 48: diagram of water-saturated sediment before and during liquefaction" style="max-width:640px;border-radius:2px;cursor:zoom-in" data-lb="nov19-p6"><figcaption>Nov 19 · Slide 48: grains in contact (left) and grains surrounded by water (right). <button class="cite" data-lb="nov19-p6">PDF p. 6</button></figcaption></figure>
+    <p class="trap">“Tsunamis are tidal waves.”<small>They aren’t. Tsunamis are seismic sea waves from sudden vertical seafloor displacement, usually in subduction earthquakes. Wind and tides have nothing to do with them. In deep water they travel at roughly 700–800 km/h with a height under a meter, then pile up near the coast.</small></p>
+    <aside class="note"><b>Missing source.</b> Slide 39 (“Earthquake video from tsunami”) has no embedded video in the PDF. Tsunami physics here is verified from Slides 26 and 57.</aside>
+
+    <div class="next wide" data-go="contents"><img src="photos/goosenecks-satellite.jpg" alt=""><div><div class="k">Next · Unit 3 · 14 minutes</div><h3>Drainage basins, channel patterns and knickpoints</h3></div></div>
+  </article>
+</main>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true"><button id="lbX">Close · Esc</button><div><img id="lbImg" alt=""><p id="lbCap"></p></div></div>
+
+<nav class="proto" aria-label="Prototype states">
+  <b>Concept B · Folio</b>
+  <button data-go="contents" aria-current="true">Course</button>
+  <button data-go="essay">Lesson</button>
+  <button data-go="essay" data-to="s-mag">Interactive</button>
+  <button data-go="essay" data-to="s-try">Practice</button>
+  <a href="index.html">All concepts</a>
+</nav>
+<script src="b-folio.js"></script>
+</body>
+</html>
