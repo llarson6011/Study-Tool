@@ -821,7 +821,7 @@ export const GEOG178_EXAM2_TOPICS: CourseTopic[] = [
         sourceId: 'g178-apr16',
         pdfPage: 3,
         printedSlideNumber: 19,
-        slotPosition: 'top-right',
+        slotPosition: 'middle-left',
         lectureDate: 'Apr 16, 2026',
         title: 'Risk Assessment & Risk Management',
         observedCaption: 'Original Apr 16 lecture slide contrasting scientific quantitative risk assessment with policy-level risk management.',
