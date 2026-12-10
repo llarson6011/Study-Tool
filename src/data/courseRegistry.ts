@@ -8,6 +8,7 @@ import type {
   MultiCourseState,
   WorkspaceId,
 } from '../types/courses';
+import { GEOG178_PRACTICE_BANK } from './geog178PracticeBank';
 import {
   GEOG104_LEC3_EXAM_QUESTIONS,
   GEOG104_LEC3_MISSING_NOTICES,
@@ -73,7 +74,7 @@ export const ACTIVE_WORKSPACES: Record<'geog104-lec3' | 'geog178-exam2', ActiveW
     subtitle: 'Ch. 10 Agriculture, Ch. 14 Toxicology, Ch. 16 Marine/ENSO, Ch. 19 Fossil Fuels/EROI & Spring 2026 Visuals',
     topics: GEOG178_EXAM2_TOPICS,
     sources: GEOG178_EXAM2_SOURCES,
-    examQuestions: GEOG178_EXAM2_QUESTIONS,
+    examQuestions: [...GEOG178_EXAM2_QUESTIONS, ...GEOG178_PRACTICE_BANK],
     missingNotices: GEOG178_EXAM2_MISSING_NOTICES,
     supportsNoteSheet: true,
   },
