@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { LessonVisualLab } from './LessonVisualLab';
+import { RealPhotos, REAL } from './RealPhotos';
 import { computeEarthquakeScaleRatio, computeEroiAndNetEnergy } from '../data/courseRegistry';
 
 // =========================================================
@@ -134,6 +135,7 @@ const PlateBoundariesLab: React.FC = () => {
           <div style={{ fontSize: 13.5 }}><strong>Real Examples:</strong> <span className="muted">{META.example}</span></div>
         </div>
       </div>
+      <RealPhotos photos={REAL[mode]} />
     </div>
   );
 };
@@ -190,6 +192,7 @@ const EarthquakeMagnitudeLab: React.FC = () => {
           <div className="subtle" style={{ fontSize: 12 }}>2011 Japan M9.0 vs M6.0 = ~31,600× energy!</div>
         </div>
       </div>
+      <RealPhotos photos={REAL.quakes} />
     </div>
   );
 };
@@ -295,6 +298,7 @@ const GlacialLandformsLab: React.FC = () => {
           <p className="muted" style={{ margin: 0, fontSize: 13.8, lineHeight: 1.55 }}>{active.desc}</p>
         </div>
       </div>
+      <RealPhotos photos={(view === 'erosion' ? [REAL.cirque, REAL.arete, REAL.trough, REAL.abrasion] : [REAL.till, REAL.outwash, REAL.terminal, REAL.lateral])[selectedFeature % 4]} />
     </div>
   );
 };
@@ -353,6 +357,7 @@ const TrophicAgLab: React.FC = () => {
       <div className="visual-note" style={{ marginTop: 12 }}>
         <strong>{DATA.label}:</strong> ~90% of crop energy is lost as animal heat/metabolism at each trophic jump—so eating lower on the food chain dramatically expands global food security!
       </div>
+      <RealPhotos photos={REAL[diet]} />
     </div>
   );
 };
@@ -474,6 +479,7 @@ const BiomagnificationEndocrineLab: React.FC<{ defaultTab?: 'bio' | 'endocrine' 
           </div>
         </div>
       )}
+      <RealPhotos photos={tab === 'bio' ? REAL.biomag : REAL.endocrine} />
     </div>
   );
 };
@@ -548,6 +554,7 @@ const OceansEnsoLab: React.FC = () => {
           </text>
         </svg>
       </div>
+      <RealPhotos photos={REAL[enso]} />
     </div>
   );
 };
@@ -625,6 +632,7 @@ const CoralFishingLab: React.FC = () => {
           <p className="muted" style={{ margin: 0, fontSize: 12.8 }}>{GEARS.note}</p>
         </div>
       </div>
+      <RealPhotos photos={[...(gear === 'trawl' ? REAL.trawl : gear === 'longline' ? REAL.longline : REAL.nets), ...REAL.coral]} />
     </div>
   );
 };
@@ -722,6 +730,7 @@ const EroiReboundLab: React.FC = () => {
           </p>
         </div>
       </div>
+      <RealPhotos photos={[...REAL.eroi, ...REAL.rebound]} />
     </div>
   );
 };
@@ -733,7 +742,12 @@ export const CourseVisualLab: React.FC<{ visualLabId: string }> = ({ visualLabId
     case 'g104-earthquakes':
       return <EarthquakeMagnitudeLab />;
     case 'g104-fluvial-lec':
-      return <LessonVisualLab topicId="fluvial-landforms" />;
+      return (
+        <>
+          <LessonVisualLab topicId="fluvial-landforms" />
+          <RealPhotos photos={REAL.fluvial} />
+        </>
+      );
     case 'g104-glaciers':
       return <GlacialLandformsLab />;
     case 'g178-trophic-ag':
