@@ -198,7 +198,7 @@ export const GuidedRunner: React.FC<Props> = ({ path, onExit }) => {
       const t = ix.term[(cur as Extract<Step, { k: 'mc' }>).t];
       setFb(
         ok
-          ? { ok, title: 'Correct' }
+          ? { ok, title: 'Correct', visual: concept?.visual }
           : {
               ok,
               title: 'Not quite',
@@ -215,7 +215,7 @@ export const GuidedRunner: React.FC<Props> = ({ path, onExit }) => {
         answer: ok ? undefined : view.options[view.correct],
         why: q.kind !== 'explain' ? q.why : undefined,
         simpler: ok ? undefined : concept?.simpler,
-        visual: ok ? undefined : q.visual ? undefined : concept?.visual,
+        visual: q.visual ? undefined : concept?.visual,
         basis: `Practice question written from the ${concept?.source ?? 'lecture slides'}`,
       });
     }
@@ -235,7 +235,7 @@ export const GuidedRunner: React.FC<Props> = ({ path, onExit }) => {
             visual: concept?.visual,
             override: !giveUp && typed.trim().length > 0,
           }
-        : { ok: true, title: g === 'close' ? `Correct (check the spelling: ${t.term})` : 'Correct' },
+        : { ok: true, title: g === 'close' ? `Correct (check the spelling: ${t.term})` : 'Correct', visual: concept?.visual },
     );
   };
 
