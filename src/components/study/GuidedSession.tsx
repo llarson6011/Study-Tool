@@ -239,12 +239,7 @@ export const GuidedRunner: React.FC<Props> = ({ path, onExit }) => {
     );
   };
 
-  // auto-continue after a correct term answer, like Quizlet Learn
-  useEffect(() => {
-    if (!fb?.ok || !view || (view.kind !== 'mc' && view.kind !== 'write')) return;
-    const id = window.setTimeout(() => commit(true), fb.title === 'Correct' ? 900 : 1600);
-    return () => window.clearTimeout(id);
-  }); // eslint-disable-line react-hooks/exhaustive-deps
+  // No auto-continue: feedback (answer, explanation, visual) stays until the learner presses Continue or Enter.
 
   /* keyboard */
   useEffect(() => {

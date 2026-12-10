@@ -565,15 +565,9 @@ const SessionRunner: React.FC<{
     setPendingOutcome(out);
     setFb(f);
     setPhase('feedback');
-    if (autoAdvance) {
-      const step = s.step;
-      window.setTimeout(() => setAutoStep(step), 850);
-    }
+    // autoAdvance is ignored on purpose: feedback stays until the learner presses Continue or Enter.
+    void autoAdvance;
   };
-  const [autoStep, setAutoStep] = useState(-1);
-  useEffect(() => {
-    if (autoStep === s.step && phase === 'feedback' && pendingOutcome?.ok && !explainOpen && !sheet) commit(pendingOutcome);
-  }, [autoStep]);
 
   const cont = () => pendingOutcome && commit(pendingOutcome);
 
