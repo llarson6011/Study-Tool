@@ -1,5 +1,21 @@
 # StudyForge Changelog
 
+## v3.0.0 — 2026-12-10 — Study sessions + monochrome (branch ui/redesign-learning-experience)
+
+### Changed
+- **Monochrome interface.** White / off-white light theme and black / charcoal dark theme; black-or-white primary controls. No green tint, themed palette or decorative gradients. Colour is kept for right/wrong feedback and science visuals.
+- **Study is the new home.** Opening the app goes to one adaptive session (Learn → Recall → Apply → Retain) over the real GEOG 104 and GEOG 178 data. Nav: Study · Lessons · Practice exam · Missed · Review · Sources.
+
+### Added
+- `src/learn/bank.ts`: term bank built from topic terms (compound entries split, typed-answer grading with typo tolerance and alternates).
+- `src/learn/memory.ts`: spaced-retrieval memory in its own key `study-forge-learn-v1` (resumable session in `study-forge-session-v1`). Recognition, recall, understanding, visual and application tracked separately; a term counts as retained only after recall on 2+ separate days. Reviews are scheduled before the exam date.
+- `src/learn/session.ts`: session planner. Small groups of terms, then MC both directions, typed recall or self-rated flashcards, concept checks, misconception true/false, real practice-exam questions, verified assignment questions and an explain-it task. Missed items get corrective feedback and return later in the session (at most 3 times); successive-relearning criterion (one clean recall, or two after a miss).
+- `src/components/study/StudyView.tsx` + `src/design/study.css`: start screen (focus: recommended, weakest, whole exam, terms, unit, lecture, topic; 10–60 min; "test me first"), full-screen session with keyboard shortcuts (1–4, 0, Space, T/F, Enter, E explain, S source, Esc), visual explanation overlay that returns to the same question, source sheet, and an end summary (demonstrated, still weak, not studied, due tomorrow).
+- Concept, exam and explain outcomes still feed the existing mastery store, so Missed and Review keep working.
+
+### Unchanged
+- Lessons (visual Learn It), practice exam, Missed, Review, Sources, Lab Exam 2 archive and both existing storage keys.
+
 ## v2.2.0 — 2026-12-09 — Forge compositions (branch ui/redesign-learning-experience)
 
 ### Changed

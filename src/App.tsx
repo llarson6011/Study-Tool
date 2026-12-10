@@ -20,7 +20,7 @@ import {
 } from './components/CourseWorkspaceViews';
 import { getTopicById } from './data/topics';
 import { ForgeLearnView } from './components/forge/ForgeLearnView';
-import { ForgeHomeView } from './components/forge/ForgeHomeView';
+import { StudyView } from './components/study/StudyView';
 import { readForgeUi } from './design/compositions';
 
 const THEME_STORAGE_KEY = 'study-forge-theme-v2';
@@ -101,7 +101,7 @@ export const App: React.FC = () => {
     document.documentElement.dataset.theme = theme;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'light' ? '#f5f3ec' : '#121513');
+      metaTheme.setAttribute('content', theme === 'light' ? '#ffffff' : '#0e0e0e');
     }
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -168,8 +168,6 @@ export const App: React.FC = () => {
     setActiveWorkspace(wsId);
     if (wsId === 'geog104-lab2') {
       setActiveTab('home');
-    } else if (state.activeTab === 'home') {
-      setActiveTab('learn');
     }
   };
 
@@ -265,8 +263,9 @@ export const App: React.FC = () => {
 
           <nav className="forge-nav" aria-label="Course sections">
             {([
-              ['learn', 'Learn'],
-              ['exam', 'Practice'],
+              ['home', 'Study'],
+              ['learn', 'Lessons'],
+              ['exam', 'Practice exam'],
               ['bucket', 'Missed'],
               ['review', activeMeta?.supportsNoteSheet ? 'Review & notes' : 'Review'],
               ['sources', 'Sources'],
@@ -314,13 +313,12 @@ export const App: React.FC = () => {
           {/* MULTI-COURSE ACTIVE HUB (DEFAULT HOME)                */}
           {/* ===================================================== */}
           {state.activeTab === 'home' && !isArchivedLab2 && (
-            <ForgeHomeView
+            <StudyView
               mcState={mcState}
-              labExam2MissedCount={labExam2UnmasteredCount}
-              onSelectWorkspaceAndTab={handleSelectWorkspaceAndTab}
-              onSetDailyBudget={setDailyBudget}
-              onSetExamDate={setExamDate}
-              onToggleLabReactivate={toggleLabExam2Reactivated}
+              onSetActiveWorkspace={setActiveWorkspace}
+              onRecordAttempt={(wsId, topicId, outcome) => recordConceptAttempt(wsId, topicId, outcome)}
+              onOpenLesson={(wsId, topicId) => handleSelectWorkspaceAndTab(wsId, 'learn', topicId)}
+              onOpenTab={(wsId, tab) => handleSelectWorkspaceAndTab(wsId, tab)}
             />
           )}
 

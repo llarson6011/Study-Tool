@@ -4,6 +4,7 @@ import { App } from './App';
 import './design/fonts.css';
 import './styles.css';
 import './design/forge.css';
+import './design/study.css';
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

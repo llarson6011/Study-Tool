@@ -4,7 +4,7 @@
    IDEA    an atlas plate + an annotated essay: photo opens, figure explains,
            prose reads beside its sources, practice sits where it is needed
    PICTURE full-bleed licensed photographs and the existing interactive labs
-   COLOUR  moss-charcoal dark / warm paper light, one evergreen accent;
+   COLOUR  neutral black / white; colour only for feedback and science;
            subject colour comes only from photographs and diagrams
    TYPE    Newsreader for titles and questions, Public Sans for reading,
            IBM Plex Mono for numbers and citations
@@ -57,7 +57,7 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border-color: transparent;
-  color: #f4f1e8;
+  color: #f5f5f5;
 }
 .forge-bar-left,
 .forge-bar-right {
@@ -307,8 +307,8 @@
   cursor: not-allowed;
 }
 .fl-btn.light {
-  background: #f4f1e8;
-  color: #121513;
+  background: #f5f5f5;
+  color: #0e0e0e;
 }
 .fl-link {
   display: inline-flex;
@@ -364,7 +364,7 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border-color: rgba(255, 255, 255, 0.14);
-  color: #f4f1e8;
+  color: #f5f5f5;
 }
 .fl-rail-left {
   position: relative;
@@ -528,8 +528,8 @@
   color: var(--bg);
 }
 .over-photo .fl-seg button[aria-pressed='true'] {
-  background: #f4f1e8;
-  color: #121513;
+  background: #f5f5f5;
+  color: #0e0e0e;
 }
 .fl-rail-btn {
   height: 34px;
@@ -585,8 +585,8 @@
   display: flex;
   align-items: flex-end;
   overflow: hidden;
-  color: #f4f1e8;
-  background: #0d100e;
+  color: #f5f5f5;
+  background: #0a0a0a;
 }
 .distraction-free .fl-hero {
   margin-top: calc(-1 * var(--rail-h));
@@ -613,9 +613,9 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(8, 10, 9, 0.55) 0%, rgba(8, 10, 9, 0) 22%),
-    linear-gradient(180deg, rgba(8, 10, 9, 0) 35%, rgba(8, 10, 9, 0.55) 65%, rgba(8, 10, 9, 0.9) 100%),
-    linear-gradient(90deg, rgba(8, 10, 9, 0.45) 0%, rgba(8, 10, 9, 0) 60%);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 22%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.55) 65%, rgba(0, 0, 0, 0.9) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 60%);
 }
 .fl-hero-body {
   position: relative;
@@ -689,7 +689,7 @@
   right: 18px;
   bottom: 14px;
   font: 400 12px/1.3 var(--font-sans);
-  color: rgba(244, 241, 232, 0.7);
+  color: rgba(245, 245, 245, 0.7);
   text-decoration: none;
   max-width: 46vw;
   text-align: right;
@@ -1285,7 +1285,7 @@
 }
 .fl-next-plate.photo {
   min-height: 360px;
-  color: #f4f1e8;
+  color: #f5f5f5;
   border: 0;
 }
 .fl-next-plate img {
@@ -1300,7 +1300,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(8, 10, 9, 0.78) 0%, rgba(8, 10, 9, 0.2) 70%);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.2) 70%);
 }
 .fl-next-plate:hover img {
   transform: scale(1.03);
@@ -1314,7 +1314,7 @@
   max-width: 760px;
 }
 .fl-next-plate.photo .fl-eyebrow {
-  color: rgba(244, 241, 232, 0.8);
+  color: rgba(245, 245, 245, 0.8);
 }
 .fl-next-title {
   font: 400 clamp(32px, 3.6vw, 54px)/1.04 var(--font-serif);
@@ -1354,7 +1354,7 @@
   position: fixed;
   inset: 0;
   z-index: 64;
-  background: rgba(6, 8, 7, 0.38);
+  background: rgba(0, 0, 0, 0.38);
   animation: fl-fade 0.3s both;
 }
 @keyframes fl-fade {
@@ -1442,8 +1442,8 @@
   min-height: max(660px, 94vh);
   display: flex;
   align-items: flex-end;
-  color: #f4f1e8;
-  background: #0d100e;
+  color: #f5f5f5;
+  background: #0a0a0a;
   overflow: hidden;
 }
 .fh-cover > img {
@@ -1458,8 +1458,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(8, 10, 9, 0.55) 0%, rgba(8, 10, 9, 0) 20%),
-    linear-gradient(180deg, rgba(8, 10, 9, 0) 30%, rgba(8, 10, 9, 0.6) 62%, rgba(8, 10, 9, 0.92) 100%);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 20%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.6) 62%, rgba(0, 0, 0, 0.92) 100%);
 }
 .fh-cover-inner {
   position: relative;
@@ -1574,8 +1574,8 @@
   opacity: 0.75;
 }
 .fh-budget button[aria-pressed='true'] {
-  background: #f4f1e8;
-  color: #121513;
+  background: #f5f5f5;
+  color: #0e0e0e;
   opacity: 1;
 }
 .fh-warn {
@@ -1913,10 +1913,10 @@
   opacity: 1;
 }
 .fl-hero .fl-lead {
-  color: rgba(244, 241, 232, 0.94);
+  color: rgba(245, 245, 245, 0.94);
 }
 .fl-hero .fl-kicker {
-  color: rgba(244, 241, 232, 0.88);
+  color: rgba(245, 245, 245, 0.88);
 }
 .fl-kicker {
   color: var(--text-secondary);
@@ -1985,11 +1985,11 @@
   color: var(--text);
 }
 .over-photo .fl-sec {
-  color: rgba(244, 241, 232, 0.72);
+  color: rgba(245, 245, 245, 0.72);
 }
 .over-photo .fl-sec:hover,
 .over-photo .fl-sec.on {
-  color: #f4f1e8;
+  color: #f5f5f5;
 }
 .fl-sec-label {
   display: inline;
@@ -2040,9 +2040,9 @@ kbd {
   opacity: 0.88;
 }
 .over-photo .fl-rail-btn.accent {
-  background: #f4f1e8;
-  color: #121513;
-  border-color: #f4f1e8;
+  background: #f5f5f5;
+  color: #0e0e0e;
+  border-color: #f5f5f5;
 }
 .fl-view-pop {
   position: absolute;
@@ -2144,8 +2144,8 @@ kbd {
   overflow: hidden;
   display: flex;
   align-items: flex-end;
-  color: #f4f1e8;
-  background: #0d100e;
+  color: #f5f5f5;
+  background: #0a0a0a;
 }
 .fl-band img {
   position: absolute;
@@ -2158,7 +2158,7 @@ kbd {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(8, 10, 9, 0.1) 0%, rgba(8, 10, 9, 0.78) 100%), linear-gradient(90deg, rgba(8, 10, 9, 0.5), rgba(8, 10, 9, 0) 70%);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.78) 100%), linear-gradient(90deg, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0) 70%);
 }
 .fl-band-body {
   position: relative;
@@ -2169,7 +2169,7 @@ kbd {
   padding: 0 var(--pad) 26px;
 }
 .fl-band .fl-kicker {
-  color: rgba(244, 241, 232, 0.88);
+  color: rgba(245, 245, 245, 0.88);
   margin-bottom: 8px;
 }
 .fl-band-title {
@@ -2189,7 +2189,7 @@ kbd {
   z-index: 1;
 }
 .fl-link.light {
-  color: #f4f1e8;
+  color: #f5f5f5;
 }
 
 /* ── Shared small pieces ── */
@@ -2646,9 +2646,9 @@ kbd {
 /* Hero kicker legible over bright snow */
 .fl-hero-scrim {
   background:
-    linear-gradient(180deg, rgba(8, 10, 9, 0.62) 0%, rgba(8, 10, 9, 0.18) 30%, rgba(8, 10, 9, 0) 42%),
-    linear-gradient(180deg, rgba(8, 10, 9, 0) 35%, rgba(8, 10, 9, 0.55) 65%, rgba(8, 10, 9, 0.9) 100%),
-    linear-gradient(90deg, rgba(8, 10, 9, 0.55) 0%, rgba(8, 10, 9, 0) 62%);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.18) 30%, rgba(0, 0, 0, 0) 42%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.55) 65%, rgba(0, 0, 0, 0.9) 100%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 62%);
 }
 .fl-hero .fl-kicker,
 .fl-hero .fl-title,

@@ -46,3 +46,10 @@ Landon's review: keep Atlas as the identity, and let Folio and Lens coexist as l
 - **Resume.** UI-only memory in `localStorage['study-forge-forge-ui-v1']` (separate from both progress keys) stores the last topic per course and the last section per topic. Reopening a lesson jumps to that section with a "Picked up where you left off" note; home shows "Continue: topic · section".
 - **Navigation.** The rail has previous/next concept buttons, a topic menu showing each lesson's composition, mastery and "needs review", section dots with labels, Sources, a Practice jump and Focus. `[` and `]` move between concepts.
 - **Readability.** No content text is faded or dimmed by scroll position; section spacing is tightened (about 40–72px instead of up to 120px) and the photo hero is 80vh.
+
+## Dec 10 — Final direction: study sessions, monochrome
+
+Landon's final direction replaces the moss tint and makes a Quizlet-Learn-style session the main flow (structure only, not visuals). Implemented in v3.0.0:
+- Neutral monochrome tokens in `src/styles.css`; colour only for feedback and science.
+- Study (home) runs Learn → Recall → Apply → Retain over the real course data. Research basis: Quizlet Learn (MC → written, each item answered correctly more than once, misses return); retrieval practice with immediate corrective feedback; successive relearning (criterion of correct recall, then relearning on spaced days).
+- The visual lessons stay, one keypress away (E) and as the Lessons tab.
