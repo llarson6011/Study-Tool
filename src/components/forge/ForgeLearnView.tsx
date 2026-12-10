@@ -652,7 +652,7 @@ export const ForgeLearnView: React.FC<Props> = ({
         <p className="fo-lead">{topic.whatToUnderstand}</p>
         <div className="fl-hero-actions">{masteryLine}</div>
       </div>
-      {photo && (
+      {photo ? (
         <figure className="fo-open-photo">
           <img src={photo.src} alt={photo.alt} style={{ objectPosition: photo.focus }} />
           <figcaption>
@@ -661,6 +661,15 @@ export const ForgeLearnView: React.FC<Props> = ({
             </a>
           </figcaption>
         </figure>
+      ) : (
+        topic.originalSlides[0] && (
+          <figure className="fo-open-photo slide">
+            <img src={topic.originalSlides[0].imageUrl} alt={topic.originalSlides[0].title} />
+            <figcaption>
+              {topic.originalSlides[0].lectureDate} · Slide {topic.originalSlides[0].printedSlideNumber ?? '?'} (PDF p. {topic.originalSlides[0].pdfPage})
+            </figcaption>
+          </figure>
+        )
       )}
     </header>
   );
