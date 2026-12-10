@@ -28,7 +28,8 @@ import {
   topicStatus,
 } from '../../learn/session';
 import { GuidedRunner, GuidedStart } from './GuidedSession';
-import { GEOG104_TECTONICS_PATH } from '../../learn/paths/geog104Tectonics';
+import { COURSE_PATHS } from '../../learn/paths';
+import type { LearningPath } from '../../learn/paths/types';
 
 /* ═══════════════════════════════════════════════════════════════════
    Study: the default StudyForge experience.
@@ -76,7 +77,7 @@ export const StudyView: React.FC<Props> = ({ mcState, onSetActiveWorkspace, onRe
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState<SessionState | null>(null);
   const [prefs, setPrefs] = useState<Prefs>(readPrefs);
-  const [guidedOn, setGuidedOn] = useState(false);
+  const [guidedOn, setGuidedOn] = useState<LearningPath | null>(null);
   const [classic, setClassic] = useState(false);
 
   useEffect(() => {
@@ -128,8 +129,9 @@ export const StudyView: React.FC<Props> = ({ mcState, onSetActiveWorkspace, onRe
     window.scrollTo({ top: 0 });
   };
 
+  const coursePaths = COURSE_PATHS[wsId] ?? [];
   if (guidedOn) {
-    return <GuidedRunner path={GEOG104_TECTONICS_PATH} onExit={() => setGuidedOn(false)} />;
+    return <GuidedRunner key={guidedOn.id} path={guidedOn} onExit={() => setGuidedOn(null)} />;
   }
 
   if (running && session) {
@@ -178,11 +180,16 @@ export const StudyView: React.FC<Props> = ({ mcState, onSetActiveWorkspace, onRe
       onOpenLesson={onOpenLesson}
       onOpenTab={onOpenTab}
       guided={
-        wsId === 'geog104-lec3' && !classic ? (
-          <GuidedStart path={GEOG104_TECTONICS_PATH} onStart={() => setGuidedOn(true)} onClassic={() => setClassic(true)} />
+        coursePaths.length && !classic ? (
+          <GuidedStart
+            paths={coursePaths}
+            courseLabel={wsId === 'geog178-exam2' ? 'GEOG 178' : 'GEOG 104'}
+            onStart={(p) => setGuidedOn(p)}
+            onClassic={() => setClassic(true)}
+          />
         ) : null
       }
-      onGuided={wsId === 'geog104-lec3' && classic ? () => setClassic(false) : undefined}
+      onGuided={coursePaths.length && classic ? () => setClassic(false) : undefined}
     />
   );
 };
@@ -421,7 +428,7 @@ const StudyHome: React.FC<{
       {onGuided && (
         <p className="sx-note">
           <button type="button" className="sx-link small" onClick={onGuided}>
-            Back to step-by-step plate tectonics
+            Back to step-by-step lessons
           </button>
         </p>
       )}

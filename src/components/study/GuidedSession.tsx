@@ -652,21 +652,39 @@ function buildView(ix: PathIndex, store: GuidedStore, cur: Step | null): View | 
 }
 
 /* ───────────── entry card on the Study home ───────────── */
-export const GuidedStart: React.FC<{ path: LearningPath; onStart: () => void; onClassic: () => void }> = ({ path, onStart, onClassic }) => {
-  const ix = useMemo(() => indexPath(path), [path]);
-  const store = readStore();
-  const saved = store.session && store.session.pathId === path.id && !store.session.done && store.session.current;
+function pathStatus(path: LearningPath, store: GuidedStore) {
+  const ix = indexPath(path);
+  const saved = !!(store.session && store.session.pathId === path.id && !store.session.done && store.session.current);
   const taught = path.concepts.filter((c) => store.taught[c.id]).length;
-  const learned = Object.keys(ix.term).filter((t) => (store.terms[t]?.stage ?? 0) >= 3).length;
+  const terms = Object.keys(ix.term);
+  const learned = terms.filter((t) => (store.terms[t]?.stage ?? 0) >= 3).length;
   const nextC = path.concepts.find((c) => !store.taught[c.id]);
-  const due = Object.values(store.terms).filter((m) => m.stage >= 3 && (m.due ?? Infinity) <= Date.now()).length;
+  const due = terms.filter((t) => {
+    const m = store.terms[t];
+    return m && m.stage >= 3 && (m.due ?? Infinity) <= Date.now();
+  }).length;
+  return { ix, saved, taught, learned, terms: terms.length, nextC, due };
+}
+
+export const GuidedStart: React.FC<{
+  paths: LearningPath[];
+  courseLabel: string;
+  onStart: (p: LearningPath) => void;
+  onClassic: () => void;
+}> = ({ paths, courseLabel, onStart, onClassic }) => {
+  const store = readStore();
+  const stats = paths.map((p) => ({ p, ...pathStatus(p, store) }));
+  // The suggested topic: the one in progress, else the first not finished, else the first.
+  const cur = stats.find((x) => x.saved) ?? stats.find((x) => x.nextC) ?? stats[0];
+  const { p: path, saved, taught, learned, nextC, due } = cur;
+  const total = cur.terms;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea, select, button')) return;
       if (e.key === 'Enter') {
         e.preventDefault();
-        onStart();
+        onStart(path);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -675,24 +693,39 @@ export const GuidedStart: React.FC<{ path: LearningPath; onStart: () => void; on
 
   const title = saved ? 'Pick up where you left off.' : taught === 0 ? `Learn ${path.short.toLowerCase()} from the beginning.` : nextC ? 'Ready for the next step?' : 'Keep it fresh.';
   const sub = saved
-    ? `You’re in “${nextC?.title ?? 'review'}”. Everything is saved.`
+    ? `${path.short}: you’re in “${nextC?.title ?? 'review'}”. Everything is saved.`
     : taught === 0
       ? 'No background needed. You’ll learn one small idea at a time, see the lecture slide for it, and answer a few quick questions before moving on. About 10 minutes per round, and your place is always saved.'
       : nextC
-        ? `${learned} of ${Object.keys(ix.term).length} terms learned.${due ? ` ${due} to review first, then` : ' Next:'} ${nextC.title}.`
-        : `${learned} of ${Object.keys(ix.term).length} terms learned.${due ? ` ${due} are due for a quick review.` : ' Nothing is due right now; a practice round is still useful.'}`;
+        ? `${path.short}: ${learned} of ${total} terms learned.${due ? ` ${due} to review first, then` : ' Next:'} ${nextC.title}.`
+        : `${path.short}: ${learned} of ${total} terms learned.${due ? ` ${due} are due for a quick review.` : ' Nothing is due right now; a practice round is still useful.'}`;
   return (
     <section className="sh-start">
       <h1 className="sh-title">{title}</h1>
       <p className="sh-sub">{sub}</p>
       <div className="sh-go">
-        <button type="button" className="sx-btn big" onClick={onStart} autoFocus>
+        <button type="button" className="sx-btn big" onClick={() => onStart(path)} autoFocus>
           {saved ? 'Continue' : 'Start'} <ArrowRight size={18} />
         </button>
-        <button type="button" className="sx-link" onClick={onClassic}>
-          Mixed review of all GEOG 104 topics instead
-        </button>
       </div>
+      {stats.length > 1 && (
+        <ul className="gs-topics" aria-label="Topics">
+          {stats.map((x) => (
+            <li key={x.p.id}>
+              <button type="button" className={x.p.id === path.id ? 'on' : ''} onClick={() => onStart(x.p)}>
+                <span className="gs-topic-name">{x.p.short}</span>
+                <span className="gs-topic-meta">
+                  {x.saved ? 'In progress · ' : ''}
+                  {x.learned} of {x.terms} terms{x.due ? ` · ${x.due} due` : ''}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button type="button" className="sx-link" onClick={onClassic}>
+        Mixed review of all {courseLabel} topics instead
+      </button>
     </section>
   );
 };

@@ -1,9 +1,9 @@
 /** Simulates learners through the guided path to check it always progresses and finishes. */
-import { GEOG104_TECTONICS_PATH } from '../src/learn/paths/geog104Tectonics.ts';
+import { COURSE_PATHS } from '../src/learn/paths/index.ts';
 import { apply, indexPath, newSession, pathProgress, stepKey } from '../src/learn/paths/engine.ts';
 import type { GuidedStore } from '../src/learn/paths/engine.ts';
 
-const ix = indexPath(GEOG104_TECTONICS_PATH);
+const ix = indexPath(Object.values(COURSE_PATHS).flat().find((p) => p.id === (process.env.PATH_ID ?? 'g104-tectonics-path'))!);
 function run(name: string, answer: (key: string, seen: number) => boolean, skipTeach = false) {
   let store: GuidedStore = { v: 1, terms: {}, qs: {}, taught: {}, session: null, rounds: 0 };
   let s = newSession(ix, store);
