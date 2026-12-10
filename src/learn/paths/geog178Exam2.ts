@@ -1142,17 +1142,17 @@ export const GEOG178_EXAM2_PATH: LearningPath = {
       part: 4,
       title: 'Harder-to-get fuels: oil sands and fracking',
       teach: [
-        '**Oil sands** are sand and clay soaked with thick oil (bitumen). They are mined in Alberta, Canada, and shipped to the U.S. through the Keystone pipeline. They take a lot of energy to extract, so their EROI is low.',
-        '**Hydraulic fracturing** (fracking) pumps chemically treated water at high pressure into rock layers to crack them and release natural gas and oil. It raises concerns about water contamination and earthquakes.',
+        '**Oil sands** are moist sand and clay containing 1–20% bitumen, a thick, heavy form of petroleum. They are extracted in Alberta, Canada, and shipped to the U.S. through the Keystone pipeline.',
+        '**Hydraulic fracturing** (fracking) pumps chemically treated water at high pressure into rock layers to crack them and release natural gas and oil. Concerns include fracking fluid or methane leaking into aquifers, air pollution, and heavy water use.',
         'Natural gas that leaks during transport goes straight into the air as a greenhouse gas. Since the 1970s energy crisis, the U.S. imports most of its oil from Canada.',
       ],
       terms: [
         { id: 'g178-oil-sands', term: 'Oil sands', def: 'Sand and clay soaked with thick oil (bitumen), mined in Alberta, Canada.', also: ['tar sands'] },
         { id: 'g178-fracking', term: 'Hydraulic fracturing', def: 'Pumping chemically treated water at high pressure into rock to crack it and release natural gas and oil.', also: ['fracking'] },
       ],
-      uses: ['g178-natgas', 'g178-eroi-t', 'g178-crude'],
+      uses: ['g178-natgas', 'g178-crude'],
       simpler: 'Oil sands = oily sand dug up in Canada. Fracking = cracking rock with high-pressure water to free the gas.',
-      source: 'May 5 lecture, Review Question 3 (Slide 48); May 7 lecture, Slides 15–26 and Review Questions 4–6 (Slides 39, 41, 43).',
+      source: 'May 5 lecture, Slide 30 and Review Question 3 (Slide 48); May 7 lecture, Slides 15–26 and Review Questions 4–6 (Slides 39, 41, 43).',
       questions: [
         {
           id: 'g178-un-1',

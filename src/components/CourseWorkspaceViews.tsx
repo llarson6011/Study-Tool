@@ -646,6 +646,44 @@ interface CourseExamViewProps {
   onOpenTopic: (topicId: string) => void;
 }
 
+/* Each practice exam is a fresh draw from the course bank: questions you missed or haven't seen come
+   first, every topic is represented, and multiple-choice answers are shuffled (an "All/None of these"
+   option stays last). The real exam is curved and built to throw you off, so no two attempts match. */
+const EXAM_SET_SIZE = 30;
+const LAST_OPTION = /^(all|none|both) of (these|the above)/i;
+function shuffled<T>(a: T[]): T[] {
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+function shuffleOptions(q: CourseExamQuestion): CourseExamQuestion {
+  if (!q.options || q.correctOptionIndex === undefined || q.options.length < 3) return q;
+  const tagged = q.options.map((text, i) => ({ text, ok: i === q.correctOptionIndex }));
+  const fixed = tagged.filter((o) => LAST_OPTION.test(o.text));
+  const free = shuffled(tagged.filter((o) => !LAST_OPTION.test(o.text)));
+  const all = [...free, ...fixed];
+  return { ...q, options: all.map((o) => o.text), correctOptionIndex: all.findIndex((o) => o.ok) };
+}
+export function drawExamSet(bank: CourseExamQuestion[], history: WorkspaceExamAttempt[], size = EXAM_SET_SIZE): CourseExamQuestion[] {
+  if (bank.length <= size) return shuffled(bank).map(shuffleOptions);
+  const lastResult: Record<string, boolean> = {};
+  [...history].reverse().forEach((att) => {
+    Object.entries(att.questionOutcomes).forEach(([id, o]) => (lastResult[id] = o.correct));
+  });
+  // priority: missed last time (0), never seen (1), got right (2); random within a group
+  const rank = (q: CourseExamQuestion) => (lastResult[q.id] === false ? 0 : lastResult[q.id] === undefined ? 1 : 2);
+  const ordered = shuffled(bank).sort((a, b) => rank(a) - rank(b));
+  const picked: CourseExamQuestion[] = [];
+  const topics = new Set<string>();
+  // first one question per topic so every topic shows up, then fill by priority
+  for (const q of ordered) if (!topics.has(q.topicId) && picked.length < size) { topics.add(q.topicId); picked.push(q); }
+  for (const q of ordered) if (picked.length < size && !picked.includes(q)) picked.push(q);
+  return shuffled(picked).map(shuffleOptions);
+}
+
 export const CourseExamView: React.FC<CourseExamViewProps> = ({
   meta,
   progress,
@@ -664,6 +702,7 @@ export const CourseExamView: React.FC<CourseExamViewProps> = ({
   const [hintLevels, setHintLevels] = useState<Record<string, number>>({});
   const [showVisualFor, setShowVisualFor] = useState<Record<string, boolean>>({});
   const [secondsLeft, setSecondsLeft] = useState(50 * 60);
+  const [examQs, setExamQs] = useState<CourseExamQuestion[]>(meta.examQuestions);
 
   // Diagnostic state
   const [diagAnswers, setDiagAnswers] = useState<Record<string, number>>({});
@@ -685,6 +724,7 @@ export const CourseExamView: React.FC<CourseExamViewProps> = ({
   }, [running, submitted, mode]);
 
   const startSession = (chosenMode: 'study' | 'timed') => {
+    setExamQs(drawExamSet(meta.examQuestions, progress.examHistory));
     setMode(chosenMode);
     setRunning(true);
     setSubmitted(false);
@@ -712,7 +752,7 @@ export const CourseExamView: React.FC<CourseExamViewProps> = ({
     const outcomes: WorkspaceExamAttempt['questionOutcomes'] = {};
     const gradedMap: Record<string, ReturnType<typeof gradeCourseExamQuestion>> = {};
 
-    for (const q of meta.examQuestions) {
+    for (const q of examQs) {
       const res = gradeCourseExamQuestion(q, answers[q.id] ?? '');
       gradedMap[q.id] = res;
       earned += res.earned;
@@ -953,12 +993,12 @@ export const CourseExamView: React.FC<CourseExamViewProps> = ({
           {!running ? (
             <section className="card">
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-                <span className="label-tag accent">{meta.courseCode} · {meta.examQuestions.length} Mixed-Format Questions</span>
+                <span className="label-tag accent">{meta.courseCode} · {Math.min(EXAM_SET_SIZE, meta.examQuestions.length)} questions per attempt · bank of {meta.examQuestions.length}</span>
                 <span className="label-tag">MC · Visual Slide ID · Matching · Calculations · Written Rubric</span>
               </div>
               <h2 className="section-title" style={{ marginBottom: 8 }}>{meta.examTitle} Simulation</h2>
               <p className="muted" style={{ margin: '0 0 18px', maxWidth: '66ch', fontSize: 14.5 }}>
-                Choose <strong>Study Mode (default)</strong> for instant checking, progressive hints, live visual labs, and rubric feedback per question—or <strong>Timed Exam Mode</strong> to lock all assistance until submission.
+                Every attempt draws a <strong>new mix</strong> from the bank, starting with questions you missed or haven’t seen, with the answer choices reshuffled. Choose <strong>Study Mode (default)</strong> for instant checking, progressive hints, live visual labs, and rubric feedback per question—or <strong>Timed Exam Mode</strong> to lock all assistance until submission.
               </p>
 
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -999,7 +1039,7 @@ export const CourseExamView: React.FC<CourseExamViewProps> = ({
                   </span>
                   {submitted && (
                     <span className="label-tag ok mono">
-                      Score: {Object.values(checkedStudy).reduce((s, r) => s + r.earned, 0).toFixed(1)} / {meta.examQuestions.reduce((s, q) => s + q.points, 0)} pts
+                      Score: {Object.values(checkedStudy).reduce((s, r) => s + r.earned, 0).toFixed(1)} / {examQs.reduce((s, q) => s + q.points, 0)} pts
                     </span>
                   )}
                 </div>
@@ -1018,7 +1058,7 @@ export const CourseExamView: React.FC<CourseExamViewProps> = ({
                 </div>
               </div>
 
-              {meta.examQuestions.map((q, qi) => {
+              {examQs.map((q, qi) => {
                 const res = checkedStudy[q.id];
                 const hLevel = hintLevels[q.id] ?? 0;
                 const canSeeFeedback = submitted || (mode === 'study' && Boolean(res));

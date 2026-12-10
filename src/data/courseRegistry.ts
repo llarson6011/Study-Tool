@@ -1,3 +1,4 @@
+import { GEOG178_EXAM_BANK } from './geog178ExamBank';
 import type { SourceDocument } from '../types';
 import type {
   ConceptMasteryLevel,
@@ -74,7 +75,7 @@ export const ACTIVE_WORKSPACES: Record<'geog104-lec3' | 'geog178-exam2', ActiveW
     subtitle: 'Ch. 10 Agriculture, Ch. 14 Toxicology, Ch. 16 Marine/ENSO, Ch. 19 Fossil Fuels/EROI & Spring 2026 Visuals',
     topics: GEOG178_EXAM2_TOPICS,
     sources: GEOG178_EXAM2_SOURCES,
-    examQuestions: [...GEOG178_EXAM2_QUESTIONS, ...GEOG178_PRACTICE_BANK],
+    examQuestions: [...GEOG178_EXAM2_QUESTIONS, ...GEOG178_PRACTICE_BANK, ...GEOG178_EXAM_BANK],
     missingNotices: GEOG178_EXAM2_MISSING_NOTICES,
     supportsNoteSheet: true,
   },
