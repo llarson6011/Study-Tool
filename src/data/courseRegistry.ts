@@ -1,3 +1,4 @@
+import { GEOG104_EXAM_BANK } from './geog104ExamBank';
 import { GEOG178_EXAM_BANK } from './geog178ExamBank';
 import type { SourceDocument } from '../types';
 import type {
@@ -57,7 +58,7 @@ export const ACTIVE_WORKSPACES: Record<'geog104-lec3' | 'geog178-exam2', ActiveW
     subtitle: 'Plate tectonics, earthquakes/tsunamis, fluvial Ch. 14, glaciers Ch. 17 (+ Dec 10 Coastal pending)',
     topics: GEOG104_LEC3_TOPICS,
     sources: GEOG104_LEC3_SOURCES,
-    examQuestions: GEOG104_LEC3_EXAM_QUESTIONS,
+    examQuestions: [...GEOG104_LEC3_EXAM_QUESTIONS, ...GEOG104_EXAM_BANK],
     missingNotices: GEOG104_LEC3_MISSING_NOTICES,
     supportsNoteSheet: false,
   },
