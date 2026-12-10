@@ -10,6 +10,8 @@ import {
   indexPath,
   newSession,
   readStore,
+  savedSession,
+  activatePath,
   sessionSummary,
   stepConcept,
   writeStore,
@@ -144,8 +146,11 @@ interface Props {
 export const GuidedRunner: React.FC<Props> = ({ path, onExit }) => {
   const ix = useMemo(() => indexPath(path), [path]);
   const [store, setStore] = useState<GuidedStore>(() => {
-    const st = readStore();
-    if (st.session && st.session.pathId === path.id && !st.session.done && st.session.current) return st;
+    const st = activatePath(readStore(), path.id);
+    if (st.session && st.session.pathId === path.id && !st.session.done && st.session.current) {
+      writeStore(st);
+      return st;
+    }
     const s = newSession(ix, st);
     const next = { ...st, session: s };
     writeStore(next);
@@ -654,7 +659,7 @@ function buildView(ix: PathIndex, store: GuidedStore, cur: Step | null): View | 
 /* ───────────── entry card on the Study home ───────────── */
 function pathStatus(path: LearningPath, store: GuidedStore) {
   const ix = indexPath(path);
-  const saved = !!(store.session && store.session.pathId === path.id && !store.session.done && store.session.current);
+  const saved = !!savedSession(store, path.id);
   const taught = path.concepts.filter((c) => store.taught[c.id]).length;
   const terms = Object.keys(ix.term);
   const learned = terms.filter((t) => (store.terms[t]?.stage ?? 0) >= 3).length;
@@ -691,7 +696,7 @@ export const GuidedStart: React.FC<{
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const title = saved ? 'Pick up where you left off.' : taught === 0 ? `Learn ${path.short.toLowerCase()} from the beginning.` : nextC ? 'Ready for the next step?' : 'Keep it fresh.';
+  const title = saved ? 'Pick up where you left off.' : taught === 0 ? `Learn ${/^[A-Z][a-z]/.test(path.short) ? path.short[0].toLowerCase() + path.short.slice(1) : path.short} from the beginning.` : nextC ? 'Ready for the next step?' : 'Keep it fresh.';
   const sub = saved
     ? `${path.short}: you’re in “${nextC?.title ?? 'review'}”. Everything is saved.`
     : taught === 0

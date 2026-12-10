@@ -66,7 +66,7 @@ export const ACTIVE_WORKSPACES: Record<'geog104-lec3' | 'geog178-exam2', ActiveW
     examTitle: 'Exam 2 Makeup (Second Half · Dr. H. Jol)',
     semester: 'Spring 2026',
     instructor: 'Dr. H. Jol',
-    defaultExamDate: '', // Makeup date unconfirmed — user sets it
+    defaultExamDate: '2026-12-14', // Owner believes Mon Dec 14 (stated Dec 10); editable in the app
     examWeightNote: 'Original exam worth 15.5% · Makeup date, format & note-sheet rules pending confirmation',
     heroImage: '/images/lab9-fluvial.jpg',
     heroImageAlt: 'Coastal ecosystems, sustainable agriculture, and watershed landscapes for GEOG 178 Exam 2',

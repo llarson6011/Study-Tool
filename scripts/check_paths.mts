@@ -9,8 +9,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { GEOG104_TECTONICS_PATH } from '../src/learn/paths/geog104Tectonics.ts';
 import { GEOG104_GLACIERS_PATH } from '../src/learn/paths/geog104Glaciers.ts';
+import { GEOG178_EXAM2_PATH } from '../src/learn/paths/geog178Exam2.ts';
 
-const paths = [GEOG104_TECTONICS_PATH, GEOG104_GLACIERS_PATH];
+const paths = [GEOG104_TECTONICS_PATH, GEOG104_GLACIERS_PATH, GEOG178_EXAM2_PATH];
 let errors = 0;
 const fail = (m: string) => {
   errors++;

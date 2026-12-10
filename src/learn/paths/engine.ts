@@ -63,6 +63,8 @@ export interface GuidedStore {
   qs: Record<string, QMem>;
   taught: Record<string, number>; // concept id → when first taught (or tested out)
   session: GuidedSession | null;
+  /** Unfinished sessions of other paths, set aside when the learner switches course. */
+  parked?: Record<string, GuidedSession>;
   rounds: number;
 }
 
@@ -82,6 +84,21 @@ export function readStore(): GuidedStore {
     /* ignore */
   }
   return { v: 1, terms: {}, qs: {}, taught: {}, session: null, rounds: 0 };
+}
+/** The unfinished session for this path, whether active or parked. */
+export function savedSession(st: GuidedStore, pathId: string): GuidedSession | null {
+  const live = st.session && st.session.pathId === pathId && !st.session.done && st.session.current ? st.session : null;
+  return live ?? st.parked?.[pathId] ?? null;
+}
+/** Make this path's saved session the active one, parking any other unfinished session. */
+export function activatePath(st: GuidedStore, pathId: string): GuidedStore {
+  const cur = st.session;
+  if (cur && cur.pathId === pathId) return st;
+  const parked = { ...(st.parked ?? {}) };
+  if (cur && !cur.done && cur.current) parked[cur.pathId] = cur;
+  const mine = parked[pathId] ?? null;
+  delete parked[pathId];
+  return { ...st, session: mine, parked };
 }
 export function writeStore(s: GuidedStore) {
   try {
