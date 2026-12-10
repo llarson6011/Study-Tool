@@ -175,6 +175,21 @@ export const StudyView: React.FC<Props> = ({ mcState, onSetActiveWorkspace, onRe
 
 /* ═══════════════════════════════ Start screen ═══════════════════════════════ */
 
+const scopeLabelShort = (k: ScopeKind, v: string, meta: (typeof ACTIVE_WORKSPACES)[WsId], units: { value: string; label: string }[]) =>
+  k === 'weak'
+    ? 'your weakest spots'
+    : k === 'exam'
+      ? 'the whole exam'
+      : k === 'terms'
+        ? 'terms only'
+        : k === 'unit'
+          ? units.find((u) => u.value === v)?.label ?? 'one unit'
+          : k === 'lecture'
+            ? `the ${v} lecture`
+            : k === 'topic'
+              ? meta.topics.find((t) => t.id === v)?.shortTitle ?? 'one topic'
+              : 'recommended';
+
 const StudyHome: React.FC<{
   wsId: WsId;
   mcState: MultiCourseState;
@@ -200,6 +215,7 @@ const StudyHome: React.FC<{
     setScopeVal('');
   }, [wsId]);
 
+  const [showOptions, setShowOptions] = useState(false);
   const scope: Scope = { kind: scopeKind, value: scopeVal || undefined };
   const needsValue = ['unit', 'lecture', 'topic'].includes(scopeKind) && !scopeVal;
   const est = useMemo(() => (needsValue ? null : estimateCounts(wsId, scope, mem, progress)), [wsId, scopeKind, scopeVal, mem, progress]);
@@ -208,7 +224,10 @@ const StudyHome: React.FC<{
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea, select, button')) return;
-      if (e.key === 'Enter' && !needsValue) {
+      if (e.key === 'Enter' && saved && saved.wsId === wsId) {
+        e.preventDefault();
+        onResume();
+      } else if (e.key === 'Enter' && !needsValue) {
         e.preventDefault();
         onStart(scope);
       }
@@ -241,34 +260,54 @@ const StudyHome: React.FC<{
         })}
       </div>
 
-      {saved && (
-        <div className="sh-resume">
-          <div>
-            <p className="sx-eyebrow">Unfinished session</p>
-            <p className="sh-resume-t">
-              {saved.label} · {saved.history.length} answered
+      {(() => {
+        const resumeHere = saved && saved.wsId === wsId;
+        const plan =
+          est && est.items > 0
+            ? [
+                est.reviews ? `${est.reviews} quick review${est.reviews === 1 ? '' : 's'} first` : '',
+                est.newTerms ? (recalled === 0 ? 'small groups of new terms, each with its slide' : 'then a few new terms') : 'then practice on what you know',
+              ]
+                .filter(Boolean)
+                .join(', ')
+            : '';
+        return (
+          <section className="sh-start">
+            <h1 className="sh-title">
+              {resumeHere ? 'Pick up where you left off.' : recalled === 0 ? `Let’s start ${meta.courseCode}.` : 'Ready for today’s session?'}
+            </h1>
+            <p className="sh-sub">
+              {resumeHere
+                ? `Your ${saved!.minutes}-minute session is saved${saved!.history.length ? ` with ${saved!.history.length} answered` : ''}.`
+                : est && est.items > 0
+                  ? `${prefs.minutes} minutes${scopeKind === 'recommended' ? '' : ` · ${scopeLabelShort(scopeKind, scopeVal, meta, units)}`}: ${plan}. You can stop any time and your place is saved.`
+                  : scopeKind === 'weak'
+                    ? 'No weak spots recorded yet. Do a regular session first.'
+                    : 'Nothing left to study in this selection right now.'}
             </p>
-          </div>
-          <div className="sh-resume-actions">
-            <button type="button" className="sx-btn" onClick={onResume}>
-              Resume <ArrowRight size={16} />
-            </button>
-            <button type="button" className="sx-link" onClick={onDiscard}>
-              Discard
-            </button>
-          </div>
-        </div>
-      )}
-
-      <section className="sh-start">
-        <p className="sx-eyebrow">
-          {meta.courseCode} · {meta.examTitle}
-          {examDays !== null && examDays >= 0 ? ` · ${examDays} day${examDays === 1 ? '' : 's'} left` : ''}
-        </p>
-        <h1 className="sh-title">
-          {recalled === 0 ? 'Start learning the course, one small group at a time.' : `${recalled} of ${totalTerms} terms recalled from memory. ${dueAll ? `${dueAll} due for review.` : 'Nothing overdue.'}`}
-        </h1>
-
+            <div className="sh-go">
+              {resumeHere ? (
+                <>
+                  <button type="button" className="sx-btn big" onClick={onResume} autoFocus>
+                    Continue <ArrowRight size={18} />
+                  </button>
+                  <button type="button" className="sx-link" onClick={onDiscard}>
+                    Start a new session instead
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button type="button" className="sx-btn big" disabled={needsValue || !est || est.items === 0} onClick={() => onStart(scope)}>
+                    Start <ArrowRight size={18} />
+                  </button>
+                  <button type="button" className="sx-link" aria-expanded={showOptions} onClick={() => setShowOptions((v) => !v)}>
+                    {showOptions ? 'Hide options' : 'Change length or focus'}
+                  </button>
+                </>
+              )}
+            </div>
+            {!resumeHere && showOptions && (
+              <div className="sh-options-wrap">
         <div className="sh-options">
           <div className="sh-row">
             <span className="sh-label">Focus</span>
@@ -354,34 +393,25 @@ const StudyHome: React.FC<{
           </label>
         </div>
 
-        <div className="sh-go">
-          <button type="button" className="sx-btn big" disabled={needsValue || !est || est.items === 0} onClick={() => onStart(scope)}>
-            Start studying <ArrowRight size={18} />
-          </button>
-          <p className="sh-est">
-            {est && est.items > 0
-              ? [est.reviews ? `${est.reviews} review${est.reviews === 1 ? '' : 's'} due` : '', est.newTerms ? `${est.newTerms} new terms available` : '', `${prefs.minutes} min`]
-                  .filter(Boolean)
-                  .join(' · ')
-              : scopeKind === 'weak'
-                ? 'No weak spots recorded yet. Study a few sessions first.'
-                : 'Nothing left to study here right now.'}
-            <span className="sx-kbd-hint">
-              {' '}
-              <kbd>Enter</kbd>
-            </span>
-          </p>
-        </div>
-        {otherSaved && <p className="sx-note">Your unfinished session is in {ACTIVE_WORKSPACES[otherWs].courseCode}.</p>}
-      </section>
+              </div>
+            )}
+            {otherSaved && <p className="sx-note">You also have an unfinished session in {ACTIVE_WORKSPACES[otherWs].courseCode}.</p>}
+          </section>
+        );
+      })()}
 
-      <section className="sh-map" aria-label="Where you stand">
-        <div className="sh-map-head">
-          <h2>Where you stand</h2>
-          <p className="sx-note">
-            {recalled}/{totalTerms} terms recalled · {retained} recalled on 2+ separate days · one correct answer never counts as mastered
-          </p>
-        </div>
+      <details className="sh-map">
+        <summary>
+          <span className="sh-map-sum">
+            <strong>Your progress</strong>
+            <span>
+              {recalled} of {totalTerms} terms learned{retained ? `, ${retained} of them on two different days` : ''}
+              {dueAll ? ` · ${dueAll} due for review` : ''}
+            </span>
+          </span>
+          <span className="sh-map-more">By topic</span>
+        </summary>
+        <p className="sx-note">A term counts as learned when you recall it from memory, and as solid once you’ve done that on two different days.</p>
         <ol className="sh-topics">
           {statuses.map(({ t, st }) => (
             <li key={t.id} className="sh-topic">
@@ -413,20 +443,11 @@ const StudyHome: React.FC<{
           ))}
         </ol>
         <p className="sh-legend">
-          <span className="r" /> recalled on 2+ days <span className="c" /> recalled once <span className="s" /> seen, still learning
+          <span className="r" /> solid (2+ days) <span className="c" /> learned once <span className="s" /> seen, still learning
         </p>
-      </section>
+      </details>
 
       <footer className="sh-foot">
-        <button type="button" className="sx-link" onClick={() => onOpenTab(wsId, 'exam')}>
-          Practice exam
-        </button>
-        <button type="button" className="sx-link" onClick={() => onOpenTab(wsId, 'learn')}>
-          Visual lessons
-        </button>
-        <button type="button" className="sx-link" onClick={() => onOpenTab(wsId, 'review')}>
-          Review sheet
-        </button>
         <button type="button" className="sx-link" onClick={() => onOpenTab('geog104-lab2', 'home')}>
           Archived: Lab Exam 2
         </button>
@@ -590,16 +611,16 @@ const SessionRunner: React.FC<{
   })();
 
   const stageLabel: Record<Kind, string> = {
-    learn: 'Learn',
-    'mc-t2d': 'Recall · recognise',
-    'mc-d2t': 'Recall · recognise',
-    write: 'Recall · from memory',
-    flash: 'Recall · from memory',
-    concept: 'Apply · understand',
-    myth: 'Apply · tell apart',
-    exam: 'Apply · exam question',
-    apply: 'Apply · explain it',
-    assign: 'Recall · assignment question',
+    learn: 'New terms',
+    'mc-t2d': 'Quick check',
+    'mc-d2t': 'Quick check',
+    write: 'From memory',
+    flash: 'From memory',
+    concept: 'Concept',
+    myth: 'True or false',
+    exam: 'Exam-style question',
+    apply: 'Explain it',
+    assign: 'Assignment question',
   };
 
   return (
@@ -626,7 +647,7 @@ const SessionRunner: React.FC<{
 
       <main className="sx-stage">
         <div className="sx-meta">
-          <span className="sx-stage-tag">{ref.review ? 'Review · ' : ''}{stageLabel[ref.kind]}</span>
+          <span className="sx-stage-tag">{stageLabel[ref.kind]}{ref.review ? ' · review' : ''}</span>
           {topic && <span className="sx-dim">{topic.shortTitle}</span>}
         </div>
         {activity}

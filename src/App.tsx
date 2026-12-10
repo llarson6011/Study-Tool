@@ -22,10 +22,23 @@ import { getTopicById } from './data/topics';
 import { ForgeLearnView } from './components/forge/ForgeLearnView';
 import { StudyView } from './components/study/StudyView';
 import { readForgeUi } from './design/compositions';
+import { onSyncStatus, type SyncStatus } from './sync/cloudSync';
 
 const THEME_STORAGE_KEY = 'study-forge-theme-v2';
 
+const useSyncStatus = () => {
+  const [s, set] = useState<SyncStatus>('off');
+  useEffect(() => {
+    const off = onSyncStatus(set);
+    return () => {
+      off();
+    };
+  }, []);
+  return s;
+};
+
 export const App: React.FC = () => {
+  const syncStatus = useSyncStatus();
   // Preserved GEOG 104 Lab Exam 2 state (isolated localStorage key: study-forge-geog104-v2)
   const {
     state,
@@ -287,6 +300,11 @@ export const App: React.FC = () => {
           </nav>
 
           <div className="forge-bar-right">
+            {syncStatus !== 'off' && (
+              <span className={`forge-sync ${syncStatus}`} title="Progress is saved to your Claude account and shared between your computers">
+                {syncStatus === 'synced' ? 'Synced' : syncStatus === 'saving' ? 'Saving…' : syncStatus === 'connecting' ? 'Connecting…' : 'Sync paused'}
+              </span>
+            )}
             {!pwa.isOnline && <span className="forge-offline">Offline</span>}
             {!pwa.isInstalled && pwa.canDirectInstall && (
               <button type="button" className="forge-icon-btn" onClick={() => void pwa.triggerInstall()} title="Install Study Forge">

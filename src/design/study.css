@@ -918,3 +918,92 @@
     display: none;
   }
 }
+
+/* calmer start (v3.1): one action, options tucked away */
+.sh-start {
+  padding: clamp(24px, 7vh, 88px) 0 clamp(12px, 3vh, 32px);
+}
+.sh-start .sh-title {
+  margin-bottom: 12px;
+}
+.sh-sub {
+  margin: 0 0 28px;
+  max-width: 60ch;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.sh-options-wrap {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.sh-options-wrap .sh-options {
+  margin-bottom: 0;
+}
+details.sh-map {
+  margin-top: 40px;
+  padding-top: 0;
+  border-top: 1px solid var(--line);
+}
+details.sh-map > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  cursor: pointer;
+  list-style: none;
+}
+details.sh-map > summary::-webkit-details-marker {
+  display: none;
+}
+.sh-map-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sh-map-sum strong {
+  font-size: 15px;
+}
+.sh-map-sum span {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.sh-map-more {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--border-strong);
+}
+details.sh-map[open] .sh-map-more {
+  color: var(--text);
+}
+details.sh-map > .sx-note {
+  margin: 0 0 8px;
+}
+.sx-stage-tag {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+.sx-keys {
+  opacity: 0.75;
+}
+
+.pdf-missing {
+  max-width: 440px;
+  margin: 40px auto;
+  padding: 0 20px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.pdf-missing p {
+  margin: 8px 0 16px;
+  color: var(--text-secondary);
+}
+.pdf-missing label.sx-btn {
+  cursor: pointer;
+}

@@ -3,6 +3,7 @@ import * as pdfjsLib from 'pdfjs-dist';
 import { ChevronLeft, ChevronRight, ExternalLink, Maximize2, Minimize2, RotateCw, ZoomIn, ZoomOut, AlertTriangle } from 'lucide-react';
 import type { SourceDocument } from '../types';
 import { getPageMeta } from '../data/sources';
+import { isHosted, onPdfFiles, pdfFilesState, resolvePdfUrl, uploadPdfs } from '../sync/cloudSync';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
 
@@ -83,6 +84,15 @@ export const PdfSourceViewer: React.FC<PdfSourceViewerProps> = ({
   const [docPageCount, setDocPageCount] = useState<number | null>(null);
 
   const activeSource = sources.find((s) => s.id === sourceId) ?? sources[0];
+  const [, setPdfTick] = useState(0);
+  useEffect(() => {
+    const off = onPdfFiles(() => setPdfTick((t) => t + 1));
+    return () => {
+      off();
+    };
+  }, []);
+  const pdfUrl = activeSource ? resolvePdfUrl(activeSource) : null;
+  const missingHosted = isHosted() && !!activeSource && !pdfUrl;
   const pageMeta = getPageMeta(activeSource, pdfPage);
   const totalPages = docPageCount ?? activeSource?.totalPages ?? 1;
 
@@ -91,13 +101,16 @@ export const PdfSourceViewer: React.FC<PdfSourceViewerProps> = ({
     let renderTask: pdfjsLib.RenderTask | null = null;
 
     async function render() {
-      if (!activeSource) return;
+      if (!activeSource || !pdfUrl) {
+        setLoading(false);
+        return;
+      }
       setLoading(true);
       setError(null);
       setDetectedSlides([]);
 
       try {
-        const loadingTask = pdfjsLib.getDocument({ url: activeSource.url });
+        const loadingTask = pdfjsLib.getDocument({ url: pdfUrl });
         const pdf = await loadingTask.promise;
         if (cancelled) return;
         setDocPageCount(pdf.numPages);
@@ -171,7 +184,7 @@ export const PdfSourceViewer: React.FC<PdfSourceViewerProps> = ({
         }
       }
     };
-  }, [activeSource?.url, pdfPage, zoom, rotation]);
+  }, [pdfUrl, pdfPage, zoom, rotation]);
 
   const printedSlides = pageMeta?.slideNumbers ?? (detectedSlides.length >= 2 ? detectedSlides : undefined);
 
@@ -258,9 +271,9 @@ export const PdfSourceViewer: React.FC<PdfSourceViewerProps> = ({
           >
             {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
           </button>
-          {activeSource && (
+          {activeSource && pdfUrl && (
             <a
-              href={activeSource.url}
+              href={pdfUrl}
               target="_blank"
               rel="noreferrer"
               className="btn-ghost"
@@ -324,7 +337,9 @@ export const PdfSourceViewer: React.FC<PdfSourceViewerProps> = ({
       )}
 
       <div className="pdf-canvas-area">
-        {error ? (
+        {missingHosted ? (
+          <HostedPdfMissing filename={activeSource!.filename} />
+        ) : error ? (
           <div className="notice err" style={{ maxWidth: 420 }}>
             <AlertTriangle size={16} />
             <div>
@@ -343,6 +358,46 @@ export const PdfSourceViewer: React.FC<PdfSourceViewerProps> = ({
         <span>{activeSource?.filename}</span>
         <span>Zoom {Math.round(zoom * 100)}%{rotation ? ` · Rotated ${rotation}°` : ''}</span>
       </div>
+    </div>
+  );
+};
+
+
+/** Hosted copy only: the original PDF has not been added yet. */
+const HostedPdfMissing: React.FC<{ filename: string }> = ({ filename }) => {
+  const st = pdfFilesState();
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  if (!st.ready) return <div className="pdf-missing">Loading your course files…</div>;
+  return (
+    <div className="pdf-missing">
+      <strong>The original PDF isn’t in your online copy yet.</strong>
+      <p>
+        Add your course PDFs once (the files in your StudyForge <code>public/sources</code> folder) and they open here on every computer. File needed here: <em>{filename}</em>.
+      </p>
+      {st.canUpload ? (
+        <label className="sx-btn">
+          {busy ? 'Adding…' : 'Add course PDFs'}
+          <input
+            type="file"
+            accept="application/pdf,.pdf"
+            multiple
+            hidden
+            disabled={busy}
+            onChange={async (e) => {
+              const files = Array.from(e.target.files ?? []);
+              if (!files.length) return;
+              setBusy(true);
+              const r = await uploadPdfs(files);
+              setBusy(false);
+              setMsg(`${r.added.length} added${r.skipped.length ? `. Not added (over 32 MB or not a PDF): ${r.skipped.join(', ')}` : ''}.`);
+            }}
+          />
+        </label>
+      ) : (
+        <p className="sx-dim">Only the owner of this StudyForge copy can add files.</p>
+      )}
+      {msg && <p className="sx-note">{msg}</p>}
     </div>
   );
 };

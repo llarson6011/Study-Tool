@@ -1,5 +1,16 @@
 # StudyForge Changelog
 
+## v3.1.0 — 2026-12-10 — Calmer start + online copy with sync
+
+### Changed
+- **Calmer start screen.** One "Start" (or "Continue") button with a one-line plan; length, focus and "test me first" sit behind "Change length or focus"; progress by topic is folded away. Session labels are plain ("Quick check", "From memory", "Explain it").
+- App icon is monochrome.
+
+### Added
+- **Hosted build** (`node scripts/build_artifact.mjs <out>`): a private claude.ai artifact copy that runs on any computer. Relative asset paths, no service worker.
+- **Progress sync** (`src/sync/cloudSync.ts`): in the hosted copy, each progress key (Lab 2 archive, active courses, study memory, unfinished session, prefs, lesson UI) is mirrored to the owner's private artifact database; newest write per key wins, pulled on open and whenever the window regains focus. Does nothing on localhost.
+- Hosted copy ships without the course PDFs; the source viewer offers "Add course PDFs" (stored privately with the artifact, matched by file name, 32 MB per file).
+
 ## v3.0.0 — 2026-12-10 — Study sessions + monochrome (branch ui/redesign-learning-experience)
 
 ### Changed
