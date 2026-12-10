@@ -20,6 +20,7 @@
 | `geog104-dec01.pdf` | `Geog104 Dec1.pdf` | 15 | 85 | Fluvial transport/deposition, deltas, meanders, braided streams; transition into glacial systems (Ch. 14/17) |
 | `geog104-dec03.pdf` | `Geog104 Dec3.pdf` | 17 | 101 | Glaciers, mass balance (accumulation vs. ablation), alpine & continental ice, plucking/abrasion (Ch. 17) |
 | `geog104-dec08.pdf` | `Geog104 Dec8.pdf` | 16 | 92 | Glacial erosion landforms (cirque, arête, horn, U-shaped valley), moraines, till vs. outwash, eskers/kames/drumlins, Ch. 16 Coastal preview |
+| `geog104-dec10.pdf` | `Geog104 Dec10.pdf` | 15 | 90 | Glacial deposition: terminal moraine sequence, WI deposits map, till & erratics, glaciofluvial/outwash, drumlins, eskers, kettles (Cape Cod); Reading #6 (Ch. 16 pp. 482, 487); Exam 3 info (Dec 15, P007) |
 | *(Shared syllabus)* | `Geog104 Syllabus F2026.pdf` | 5 | — | Grading scale (`≥85% = A`), Part 3 schedule, Dec 15 exam date |
 | **Total (GEOG 104 Lec 3)** | **7 Lecture PDFs + Syllabus** | **106 lec pp** | **616 slides** | **9 individual high-res slides cropped in `public/slides/geog104-lec3/`** |
 

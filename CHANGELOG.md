@@ -1,5 +1,11 @@
 # StudyForge Changelog
 
+## 2026-12-10 — GEOG 104 Dec 10 lecture + slide-ID practice
+- Added `Geog104 Dec10.pdf` (Dr. Jol) as source `g104-dec10` with 21 slide crops in `public/slides/geog104-lec3/dec10-*`.
+- Rewrote Unit 4 (Glacial Deposition) with Dec 10 content: erratics, glaciofluvial/outwash, drumlins, eskers, kettles, reading ice direction.
+- 13 new visual-ID exam questions (g104-e8 … e20), answer-revealing labels cropped out; correct option varies.
+- Notices: Dec 10 no longer pending; coastal Ch. 16 is Reading #6 only (pp. 482, 487 not uploaded); review sheet due Dec 11.
+
 ## v3.2.0 — 2026-12-10 — Step-by-step plate tectonics (beginner-first)
 
 ### Added
