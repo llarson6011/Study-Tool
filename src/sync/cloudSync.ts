@@ -12,6 +12,7 @@ export const SYNCED_KEYS = [
   'study-forge-geog104-v2', // archived Lab Exam 2 progress (kept separate)
   'study-forge-multicourse-v1', // active courses
   'study-forge-learn-v1', // spaced-retrieval memory
+  'study-forge-guided-v1', // step-by-step learning paths (progress + saved session)
   'study-forge-session-v1', // unfinished study session
   'study-forge-study-prefs-v1',
   'study-forge-forge-ui-v1',

@@ -27,6 +27,8 @@ import {
   sessionSummary,
   topicStatus,
 } from '../../learn/session';
+import { GuidedRunner, GuidedStart } from './GuidedSession';
+import { GEOG104_TECTONICS_PATH } from '../../learn/paths/geog104Tectonics';
 
 /* ═══════════════════════════════════════════════════════════════════
    Study: the default StudyForge experience.
@@ -74,6 +76,8 @@ export const StudyView: React.FC<Props> = ({ mcState, onSetActiveWorkspace, onRe
   const [running, setRunning] = useState(false);
   const [finished, setFinished] = useState<SessionState | null>(null);
   const [prefs, setPrefs] = useState<Prefs>(readPrefs);
+  const [guidedOn, setGuidedOn] = useState(false);
+  const [classic, setClassic] = useState(false);
 
   useEffect(() => {
     try {
@@ -124,6 +128,10 @@ export const StudyView: React.FC<Props> = ({ mcState, onSetActiveWorkspace, onRe
     window.scrollTo({ top: 0 });
   };
 
+  if (guidedOn) {
+    return <GuidedRunner path={GEOG104_TECTONICS_PATH} onExit={() => setGuidedOn(false)} />;
+  }
+
   if (running && session) {
     return (
       <SessionRunner
@@ -169,6 +177,12 @@ export const StudyView: React.FC<Props> = ({ mcState, onSetActiveWorkspace, onRe
       onSwitch={(w) => onSetActiveWorkspace(w)}
       onOpenLesson={onOpenLesson}
       onOpenTab={onOpenTab}
+      guided={
+        wsId === 'geog104-lec3' && !classic ? (
+          <GuidedStart path={GEOG104_TECTONICS_PATH} onStart={() => setGuidedOn(true)} onClassic={() => setClassic(true)} />
+        ) : null
+      }
+      onGuided={wsId === 'geog104-lec3' && classic ? () => setClassic(false) : undefined}
     />
   );
 };
@@ -203,7 +217,9 @@ const StudyHome: React.FC<{
   onSwitch: (w: WsId) => void;
   onOpenLesson: (wsId: WsId, topicId: string) => void;
   onOpenTab: (wsId: WorkspaceId, tab: NavTab) => void;
-}> = ({ wsId, mcState, mem, prefs, setPrefs, saved, onResume, onDiscard, onStart, onSwitch, onOpenLesson, onOpenTab }) => {
+  guided?: React.ReactNode;
+  onGuided?: () => void;
+}> = ({ wsId, mcState, mem, prefs, setPrefs, saved, onResume, onDiscard, onStart, onSwitch, onOpenLesson, onOpenTab, guided, onGuided }) => {
   const meta = ACTIVE_WORKSPACES[wsId];
   const progress = mcState.workspaces[wsId];
   const [scopeKind, setScopeKind] = useState<ScopeKind>('recommended');
@@ -224,6 +240,7 @@ const StudyHome: React.FC<{
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea, select, button')) return;
+      if (guided) return;
       if (e.key === 'Enter' && saved && saved.wsId === wsId) {
         e.preventDefault();
         onResume();
@@ -260,7 +277,8 @@ const StudyHome: React.FC<{
         })}
       </div>
 
-      {(() => {
+      {guided}
+      {!guided && (() => {
         const resumeHere = saved && saved.wsId === wsId;
         const plan =
           est && est.items > 0
@@ -400,7 +418,14 @@ const StudyHome: React.FC<{
         );
       })()}
 
-      <details className="sh-map">
+      {onGuided && (
+        <p className="sx-note">
+          <button type="button" className="sx-link small" onClick={onGuided}>
+            Back to step-by-step plate tectonics
+          </button>
+        </p>
+      )}
+      {!guided && <details className="sh-map">
         <summary>
           <span className="sh-map-sum">
             <strong>Your progress</strong>
@@ -445,7 +470,7 @@ const StudyHome: React.FC<{
         <p className="sh-legend">
           <span className="r" /> solid (2+ days) <span className="c" /> learned once <span className="s" /> seen, still learning
         </p>
-      </details>
+      </details>}
 
       <footer className="sh-foot">
         <button type="button" className="sx-link" onClick={() => onOpenTab('geog104-lab2', 'home')}>

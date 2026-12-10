@@ -1,5 +1,20 @@
 # StudyForge Changelog
 
+## v3.2.0 — 2026-12-10 — Step-by-step plate tectonics (beginner-first)
+
+### Added
+- **Guided path "Plate tectonics, from the beginning"** (`src/learn/paths/`), now the GEOG 104 Study start. 17 small concepts in 4 parts (what Earth is made of → continental drift → sea-floor proof → plate boundaries), 30 terms, 37 questions. Every concept only uses terms already taught; `node --experimental-strip-types scripts/check_paths.mts` checks this.
+- Quizlet-Learn-style rounds: short idea card with its lecture slide → recognise each new term → recall it from memory (typed) → picture, understanding and explain questions, with earlier terms mixed back in. Misses show the answer, a plainer explanation and the picture, and come back a few steps later; two misses on one idea bring back a simpler re-teach. "I know this already" tests out of an idea.
+- Progress per term (taught → recognised → recalled → solid on two days) and per question, with spaced review (1, 3, 7, 14 days). Separate key `study-forge-guided-v1`, synced in the hosted copy.
+- 22 new slide crops from the Nov 12/17 lecture PDFs in `public/slides/geog104-lec3/path/` (question versions hide titles and captions that give the answer). Each card cites lecture, slide and PDF page; background not on a slide is labelled as such.
+- `scripts/sim_guided.mts` simulates seven kinds of learner through the path to prove it always finishes.
+
+### Changed
+- Session screen is one card: thin progress line, the idea or question, a picture, the answer, one next button. The app bar and analytics are hidden during a session. The mixed review of all topics stays one click away.
+
+### Fixed
+- Top bar and lesson rail no longer overlap at narrow window widths; Folio opening shows the topic's first slide when there is no photo.
+
 ## v3.1.0 — 2026-12-10 — Calmer start + online copy with sync
 
 ### Changed

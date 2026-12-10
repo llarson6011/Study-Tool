@@ -6,6 +6,7 @@ import './design/fonts.css';
 import './styles.css';
 import './design/forge.css';
 import './design/study.css';
+import './design/guided.css';
 
 const hosted = !!document.querySelector('meta[name="studyforge-hosted"]');
 
