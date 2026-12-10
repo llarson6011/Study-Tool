@@ -13,6 +13,10 @@
 - `src/components/study/StudyView.tsx` + `src/design/study.css`: start screen (focus: recommended, weakest, whole exam, terms, unit, lecture, topic; 10–60 min; "test me first"), full-screen session with keyboard shortcuts (1–4, 0, Space, T/F, Enter, E explain, S source, Esc), visual explanation overlay that returns to the same question, source sheet, and an end summary (demonstrated, still weak, not studied, due tomorrow).
 - Concept, exam and explain outcomes still feed the existing mastery store, so Missed and Review keep working.
 
+### Fixed (course data)
+- GEOG 104 practice exam Q4 (liquefaction): the image was the Slide 48 mechanism diagram titled "Liquefaction", not a photo. It now uses the tipped-building photo from Slide 50 (PDF p. 7), cropped without its title; citation updated.
+- GEOG 104 practice exam Q6 (cirque): the slide photo is cropped above its "Upper Thornton Lake Cirque (WA)" title. Original slide images are kept.
+
 ### Unchanged
 - Lessons (visual Learn It), practice exam, Missed, Review, Sources, Lab Exam 2 archive and both existing storage keys.
 
