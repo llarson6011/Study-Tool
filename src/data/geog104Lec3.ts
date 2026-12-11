@@ -1068,7 +1068,7 @@ export const GEOG104_LEC3_EXAM_QUESTIONS: CourseExamQuestion[] = [
     prompt: 'Look at this satellite image from Dr. Jol’s Nov 24 lecture (Slide 21, Utah’s Goosenecks). What fluvial landform is shown and what geologic process created it?',
     slideEvidence: {
       id: 'nov24-s21-q',
-      imageUrl: '/slides/geog104-lec3/nov24-p3-s21-goosenecks.jpg',
+      imageUrl: '/slides/geog104-lec3/nov24-p3-s21-goosenecks-q.jpg',
       sourceId: 'g104-nov24',
       pdfPage: 3,
       printedSlideNumber: 21,
