@@ -3,6 +3,7 @@
  *  - no concept uses a term (in its text, definitions, questions or picture notes) before the concept that teaches it
  *  - every `uses` entry was taught earlier
  *  - every image exists, ids are unique, MC answers are in range
+ *  - every question picture is a "-q" copy (answer-revealing labels covered), so a picture never gives the answer away
  * Run: node --experimental-strip-types scripts/check_paths.mts
  */
 import fs from 'node:fs';
@@ -10,6 +11,7 @@ import path from 'node:path';
 import { GEOG104_TECTONICS_PATH } from '../src/learn/paths/geog104Tectonics.ts';
 import { GEOG104_GLACIERS_PATH } from '../src/learn/paths/geog104Glaciers.ts';
 import { GEOG178_EXAM2_PATH } from '../src/learn/paths/geog178Exam2.ts';
+import { questionSrc } from '../src/learn/paths/hiddenVariants.ts';
 
 const paths = [GEOG104_TECTONICS_PATH, GEOG104_GLACIERS_PATH, GEOG178_EXAM2_PATH];
 let errors = 0;
@@ -62,6 +64,12 @@ for (const lp of paths) {
         if (n.idx > i && n.re.test(text)) fail(`${c.id} › ${where}: uses “${n.label}” before it is taught (concept ${lp.concepts[n.idx].id})`);
       }
     }
+    c.questions.forEach((q) => {
+      if (!q.visual || q.visual.src.startsWith('svg:')) return;
+      const shown = questionSrc(q.visual.src);
+      if (!shown.includes('-q.')) fail(`${q.id}: question picture ${q.visual.src} has no "-q" copy with the answer labels covered`);
+      else if (!fs.existsSync(path.join('public', shown))) fail(`${q.id}: missing ${shown}`);
+    });
     const vis = [c.visual, c.simplerVisual, ...c.questions.map((q) => q.visual)].filter(Boolean);
     vis.forEach((v) => {
       if (v!.src.startsWith('svg:')) return;

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { questionSrc } from '../../learn/paths/hiddenVariants';
 import { ArrowRight, Check, X } from 'lucide-react';
 import type { LearningPath, PathQuestion, PathVisual } from '../../learn/paths/types';
 import {
@@ -220,7 +221,7 @@ export const GuidedRunner: React.FC<Props> = ({ path, onExit }) => {
         answer: ok ? undefined : view.options[view.correct],
         why: q.kind !== 'explain' ? q.why : undefined,
         simpler: ok ? undefined : concept?.simpler,
-        visual: q.visual ? undefined : concept?.visual,
+        visual: q.visual ?? concept?.visual,
         basis: `Practice question written from the ${concept?.source ?? 'lecture slides'}`,
       });
     }
@@ -452,7 +453,12 @@ export const GuidedRunner: React.FC<Props> = ({ path, onExit }) => {
             <>
               {view.kind === 'q-tf' && <p className="gs-hint">True or false?</p>}
               <h2 className="gs-q">{view.q.prompt}</h2>
-              {view.q.visual && <PathFigure v={view.q.visual} showLook={false} />}
+              {view.q.visual && (
+                <PathFigure
+                  v={{ ...view.q.visual, src: questionSrc(view.q.visual.src), alt: 'Lecture picture for this question (labels that give the answer are covered)' }}
+                  showLook={false}
+                />
+              )}
             </>
           )}
 
